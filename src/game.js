@@ -20,7 +20,7 @@ export class Game {
     const names = ["dart-monkey","dart-green-headband","dart-red-headband","dart-spike-o-pult","dart-juggernaut","dart-triple-darts","dart-super-monkey-fan-club","bomb-tower","ice-tower","castle","red","blue","green","yellow","pink"];
     await Promise.all(names.map(async name => {
       const image = new Image();
-      image.src = "assets/" + (name.includes("monkey") || name.startsWith("dart-") || name.includes("tower") || name === "castle" ? "towers" : "bloons") + "/" + name + ".svg";
+      image.src = "assets/" + (name.includes("monkey") || name.startsWith("dart-") || name.includes("tower") || name === "castle" ? "towers" : "bloons") + "/" + name + ".svg?v=2";
       try { await image.decode(); this.assets.set(name, image); } catch { /* Canvas fallback remains available. */ }
     }));
   }
@@ -171,9 +171,15 @@ export class Game {
     });
     this.drawAsset("castle",this.track.at(-2)[0],this.track.at(-2)[1]-30,68);
     for(const t of this.towers){
-      c.fillStyle="rgba(0,0,0,.22)";c.beginPath();c.ellipse(t.x,t.y+15,17,7,0,0,Math.PI*2);c.fill();
-      c.fillStyle=TOWERS[t.type].color;c.strokeStyle="#263238";c.lineWidth=2;c.beginPath();c.arc(t.x,t.y,19,0,Math.PI*2);c.fill();c.stroke();
-      this.drawAsset(getTowerAsset(t),t.x,t.y-3,40*t.scale);
+      if(t.type==="dart") {
+        // Dart Monkeys are organic overhead sprites, not icons mounted on circular bases.
+        c.fillStyle="rgba(0,0,0,.18)";c.beginPath();c.ellipse(t.x,t.y+13,18,6,0,0,Math.PI*2);c.fill();
+        this.drawAsset(getTowerAsset(t),t.x,t.y,52*t.scale);
+      } else {
+        c.fillStyle="rgba(0,0,0,.22)";c.beginPath();c.ellipse(t.x,t.y+15,17,7,0,0,Math.PI*2);c.fill();
+        c.fillStyle=TOWERS[t.type].color;c.strokeStyle="#263238";c.lineWidth=2;c.beginPath();c.arc(t.x,t.y,19,0,Math.PI*2);c.fill();c.stroke();
+        this.drawAsset(getTowerAsset(t),t.x,t.y-3,40*t.scale);
+      }
       if(this.selected===t){c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.arc(t.x,t.y,t.range,0,Math.PI*2);c.stroke();}
     }
     if(this.placing&&!this.selected&&this.pointer){const [x,y]=this.pointer;c.strokeStyle=this.canPlace(x,y)?"#fff":"#f44";c.lineWidth=2;c.beginPath();c.arc(x,y,TOWERS[this.placing].range,0,Math.PI*2);c.stroke();}
