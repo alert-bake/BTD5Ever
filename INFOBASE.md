@@ -15,7 +15,7 @@ BTD5Ever is a small, standalone, browser-based tower-defense prototype inspired 
 - `src/towers.js` is the source of truth for tower definitions, tower instance creation, and generic upgrade pricing.
 - `src/bloons.js` is the source of truth for Bloon tier stats and Bloon instance creation.
 - `src/ui.js` creates the tower buttons and updates the HUD, selected-tower controls, speed/GO button, and game-over overlay.
-- `assets/towers/*.svg` contains the Dart Monkey, Bomb Tower, Ice Tower, and castle artwork.
+- `assets/towers/*.svg` contains the Dart Monkey upgrade variants, Bomb Tower, Ice Tower, and castle artwork.
 - `assets/bloons/*.svg` contains the Red, Blue, Green, Yellow, and Pink Bloon artwork.
 - `.github/scripts/build.py` validates the project and copies the runtime site into `dist/`.
 - `.github/workflows/build.yml` runs diagnostics, builds the site, and deploys `dist/` to GitHub Pages for pushes to `main`. Pull requests build but do not deploy.
@@ -71,7 +71,7 @@ The game is drawn entirely on the 2D Canvas. The SVGs are loaded as `Image` obje
 
 ## 7. Important implementation caveats / known limitations
 
-- No three-path upgrade system exists yet. The `path: [0, 0, 0]` field is currently unused scaffolding.
+- Dart Monkey has two data-driven upgrade paths (four tiers each), including the standard 2-tier cross-path restriction. Its upgrade data defines costs, stat effects, and visual assets. Other towers retain the generic linear upgrade.
 - No child Bloon hierarchy exists. A Blue Bloon does not spawn a Red when popped, and so on.
 - No true projectile pierce exists. Dart projectiles target one Bloon; Bomb's area effect is splash damage, not pierce.
 - There are only three tower types and five Bloon tiers.
