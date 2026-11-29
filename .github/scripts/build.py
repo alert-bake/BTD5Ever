@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "dist"
 ARCHIVE = ROOT / "BTD5Ever-project.zip"
 ARCHIVE_B64 = ROOT / "BTD5Ever-project.zip.b64"

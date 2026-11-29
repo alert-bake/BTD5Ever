@@ -1,0 +1,41 @@
+name: Build BTD5Ever
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Diagnose and build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Run project diagnostics
+        run: python .github/scripts/build.py --check
+
+      - name: Build website
+        run: python .github/scripts/build.py
+
+      - name: Upload built website
+        uses: actions/upload-artifact@v4
+        with:
+          name: btd5ever-site
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14

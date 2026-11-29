@@ -7,14 +7,16 @@ A standalone, mobile-first browser tower-defense prototype built with HTML Canva
 Requires Python 3.10+ and no third-party packages.
 
 ```sh
-python build.py --check
-python build.py
+python .github/scripts/build.py --check
+python .github/scripts/build.py
 python -m http.server 8000 --directory dist
 ```
 
 Open `http://localhost:8000`.
 
 The diagnostic pass checks the HTML entry point, local HTML references, relative JavaScript imports, CSS asset paths, and SVG/XML validity. It exits with a non-zero status when it finds a problem. A normal build recreates `dist/` with only the files needed to run the game.
+
+GitHub Actions runs the same diagnostics and build on pushes to `main`, pull requests, and manual dispatch. The generated `dist/` site is uploaded as the `btd5ever-site` workflow artifact.
 
 ## Project layout
 
@@ -26,7 +28,8 @@ The diagnostic pass checks the HTML entry point, local HTML references, relative
 - `src/bloons.js`: Bloon definitions and creation
 - `src/ui.js`: HUD, tower controls, and game-over UI
 - `assets/`: original SVG game artwork
-- `build.py`: Python standard-library build and diagnostics
+- `.github/scripts/build.py`: Python standard-library build and diagnostics
+- `.github/workflows/build.yml`: automated GitHub Actions build
 
 The prototype currently has three tower types and five basic Bloon tiers. Three-path upgrades, child-spawning Bloon hierarchy, and true projectile pierce are not implemented yet.
 

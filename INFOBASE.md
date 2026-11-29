@@ -17,7 +17,8 @@ BTD5Ever is a small, standalone, browser-based tower-defense prototype inspired 
 - `src/ui.js` creates the tower buttons and updates the HUD, selected-tower controls, speed/GO button, and game-over overlay.
 - `assets/towers/*.svg` contains the Dart Monkey, Bomb Tower, Ice Tower, and castle artwork.
 - `assets/bloons/*.svg` contains the Red, Blue, Green, Yellow, and Pink Bloon artwork.
-- `build.py` validates the project and copies the runtime site into `dist/`.
+- `.github/scripts/build.py` validates the project and copies the runtime site into `dist/`.
+- `.github/workflows/build.yml` runs diagnostics, builds the site, and uploads `dist/` as a workflow artifact.
 
 ## 3. Game initialization and frame loop
 
@@ -84,8 +85,8 @@ The game is drawn entirely on the 2D Canvas. The SVGs are loaded as `Image` obje
 No third-party Python dependencies are required. Use Python 3.10+.
 
 ```sh
-python build.py --check
-python build.py
+python .github/scripts/build.py --check
+python .github/scripts/build.py
 python -m http.server 8000 --directory dist
 ```
 
@@ -93,13 +94,15 @@ Open `http://localhost:8000`. Do not open `index.html` as a `file://` URL becaus
 
 The diagnostic command should fail with a non-zero exit code if the entry page, local HTML assets, relative JS imports, CSS `url(...)` assets, or SVG/XML files are invalid. `--check` must not modify `dist/`. A normal build recreates `dist/` from the source tree and copies only deployable website files, not repository documentation or Python tooling.
 
+GitHub Actions runs these same check and build steps on pushes to `main`, pull requests, and manual dispatch. It uploads the resulting `dist/` directory as the `btd5ever-site` workflow artifact. This is a build artifact, not an automatic GitHub Pages deployment.
+
 ## 9. Change protocol for future work
 
 1. Read this file and inspect the actual source before proposing a change.
 2. Keep game rules in `src/game.js`, tower definitions in `src/towers.js`, Bloon stats in `src/bloons.js`, DOM behavior in `src/ui.js`, and boot/input wiring in `src/main.js` unless there is a concrete architectural reason to move them.
 3. Keep asset filenames synchronized with the references in `Game.loadAssets()` and `UI.buildButtons()`.
 4. Add or update diagnostics when introducing a new asset type, module format, or build input.
-5. Run `python build.py --check` and `python build.py` after changes. Inspect the resulting `dist/` tree.
+5. Run `python .github/scripts/build.py --check` and `python .github/scripts/build.py` after changes. Inspect the resulting `dist/` tree.
 6. Update this INFOBASE whenever mechanics, file responsibilities, build commands, or known limitations change. Do not document planned mechanics as implemented.
 
 When diagnosing a bug, identify the owning module first, trace the caller and data flow, then make the smallest testable correction. Prefer explicit console/build diagnostics over silent fallback behavior for developer errors. Runtime fallbacks for optional SVG artwork are intentional.
