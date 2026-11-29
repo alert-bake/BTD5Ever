@@ -78,6 +78,7 @@ export class Game {
       if(effect.damage) tower.damage+=effect.damage;
       if(effect.projectiles) tower.projectiles=effect.projectiles;
       if(effect.pierce) tower.pierce=effect.pierce;
+      if(effect.ability) tower.ability=effect.ability;
       tower.level=tower.path[0]+tower.path[1];
     } else {
       if(tower.level>=3) return false;
