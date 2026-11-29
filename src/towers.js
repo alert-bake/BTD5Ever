@@ -4,16 +4,16 @@ export const TOWERS = {
     damage: 1, color: "#8d6e63", asset: "dart-monkey",
     paths: [
       [
-        { name: "Long Range Darts", cost: 100, effect: { range: 15 }, asset: "dart-green-headband" },
-        { name: "Enhanced Eyesight", cost: 150, effect: { range: 15 }, asset: "dart-red-headband" },
-        { name: "Spike-O-Pult", cost: 300, effect: { damage: 2, pierce: 4 }, asset: "dart-spike-o-pult" },
-        { name: "Juggernaut", cost: 1800, effect: { damage: 5, pierce: 12 }, asset: "dart-juggernaut" }
+        { name: "Long Range Darts", cost: 90, effect: { range: 25 }, asset: "dart-green-headband" },
+        { name: "Enhanced Eyesight", cost: 120, effect: { range: 25, camoDetection: true }, asset: "dart-red-headband" },
+        { name: "Spike-O-Pult", cost: 500, effect: { pierce: 18, rateMultiplier: 2.2 }, asset: "dart-spike-o-pult" },
+        { name: "Juggernaut", cost: 1500, effect: { range: 25, pierce: 100, rateMultiplier: .91 }, asset: "dart-juggernaut" }
       ],
       [
-        { name: "Quick Shots", cost: 100, effect: { rateMultiplier: .9 }, asset: "dart-green-headband" },
-        { name: "Very Quick Shots", cost: 250, effect: { rateMultiplier: .8 }, asset: "dart-red-headband" },
-        { name: "Triple Darts", cost: 400, effect: { projectiles: 3 }, asset: "dart-triple-darts" },
-        { name: "Super Monkey Fan Club", cost: 7500, effect: { damage: 1, projectiles: 5 }, asset: "dart-super-monkey-fan-club" }
+        { name: "Sharp Shots", cost: 140, effect: { pierce: 2 }, asset: "dart-green-headband" },
+        { name: "Razor Sharp Shots", cost: 170, effect: { pierce: 4 }, asset: "dart-red-headband" },
+        { name: "Triple Darts", cost: 330, effect: { projectiles: 3 }, asset: "dart-triple-darts" },
+        { name: "Super Monkey Fan Club", cost: 8000, effect: { ability: "super-monkey-fan-club" }, asset: "dart-super-monkey-fan-club" }
       ]
     ]
   },
