@@ -4,13 +4,15 @@ This file is the project's durable technical reference. Read it before changing 
 
 ## 1. Project identity
 
-BTD5Ever is a small, standalone, browser-based tower-defense prototype inspired by classic balloon-popping tower-defense games. It is a fan project, not an official Ninja Kiwi product. The current game is a mobile-first HTML Canvas game using native browser JavaScript modules, CSS, and original SVG assets. It does not require a framework, bundler, package manager, backend, Nanogram runtime, GRP bridge, telemetry, or external image/audio hosting.
+BTD5Ever is a small, standalone, browser-based tower-defense prototype inspired by classic balloon-popping tower-defense games. It is a fan project, not an official Ninja Kiwi product. The current game is a mobile-first PixiJS 8 game using native browser JavaScript modules, CSS, and original SVG assets. PixiJS 8.23.0 is loaded from a pinned jsDelivr ES module URL. There is no npm install, bundler, package manager, backend, Nanogram runtime, GRP bridge, telemetry, or external image/audio hosting.
 
 ## 2. Runtime and entry points
 
 - `index.html` is the browser entry page. It creates the game shell, canvas, HUD, tower panel, status message, and game-over overlay. It loads `src/main.js` as an ES module.
 - `styles/main.css` styles the full-screen mobile layout, HUD, tower controls, selected-tower panel, messages, and game-over card.
-- `src/main.js` constructs `Game` and `UI`, loads SVG assets, starts the animation loop, converts pointer coordinates into game coordinates, and routes pointer input.
+- `src/main.js` initializes PixiJS, constructs `Game`, `PixiRenderer`, and `UI`, loads SVG textures, starts the scheduler, converts pointer coordinates into game coordinates, and routes pointer input.
+- `src/renderer/pixi-renderer.js` owns the PixiJS scene graph, SVG texture loading, world rendering, and render interpolation. It does not own game rules.
+- `src/engine/scheduler.js` owns the fixed-step simulation clock and independent render cadence. It uses `setTimeout`, not `requestAnimationFrame` or the PixiJS ticker.
 - `src/game.js` owns game state, track geometry, tower placement, rounds, Bloon movement, targeting, attacks, damage, rewards, and Canvas drawing.
 - `src/towers.js` is the source of truth for tower definitions, tower instance creation, and generic upgrade pricing.
 - `src/bloons.js` is the source of truth for Bloon tier stats and Bloon instance creation.
@@ -67,7 +69,7 @@ Targeting chooses the in-range, living Bloon with the greatest distance traveled
 
 The track is a normalized sequence of points in `src/game.js` (`TRACK`). It is converted into logical canvas coordinates between `pathTop` and `pathBottom`. Cumulative segment lengths let `positionAt(distance)` place Bloons along the path. `distanceFromTrack(x, y)` computes the nearest distance from a candidate tower position to any track segment.
 
-The game is drawn entirely on the 2D Canvas. The SVGs are loaded as `Image` objects and drawn into Canvas. If an SVG fails to load, `drawAsset` uses a simple circle fallback, so missing artwork should not crash the simulation. The SVGs are original project assets and should remain SVG rather than being replaced with generated raster art. Dart Monkey art is designed from an overhead gameplay view, not a front-facing character portrait. The face is small and asymmetrically tucked toward the lower-right edge of the head, with one hand and dart visible at the side; most of the body stays hidden. Upgrade variants should preserve this shared silhouette while changing only their appropriate headband, equipment, or themed details.
+The game is rendered by PixiJS using WebGL. The SVGs are loaded as PixiJS textures and displayed as sprites. If an SVG fails to load, `drawAsset` uses a simple circle fallback, so missing artwork should not crash the simulation. The SVGs are original project assets and should remain SVG rather than being replaced with generated raster art. Dart Monkey art is designed from an overhead gameplay view, not a front-facing character portrait. The face is small and asymmetrically tucked toward the lower-right edge of the head, with one hand and dart visible at the side; most of the body stays hidden. Upgrade variants should preserve this shared silhouette while changing only their appropriate headband, equipment, or themed details.
 
 ## 7. Important implementation caveats / known limitations
 
@@ -77,7 +79,7 @@ The game is drawn entirely on the 2D Canvas. The SVGs are loaded as `Image` obje
 - There are only three tower types and five Bloon tiers.
 - There are no maps, alternate tracks, abilities, boss Bloons, audio, online features, or mid-game save/load.
 - Tower selection/building is pointer-driven on the canvas plus buttons in the panel. Do not add DOM overlays that block canvas pointer events without checking input behavior.
-- `Game.update()` calls `onChange()` each update. UI refresh is also throttled from the frame loop, so avoid adding expensive DOM reconstruction to every frame.
+- `Game.update()` does not rebuild the DOM. UI refresh is throttled to about every 0.15 seconds, while direct player actions trigger immediate refreshes.
 - `UI.refresh()` rebuilds the selected-tower panel with `innerHTML`; preserve the IDs and listeners it expects (`#upgrade`, `#sell`).
 - `localStorage` is accessed by `Game` during construction. If making the game run in restricted embedded contexts, guard storage access.
 
@@ -104,7 +106,7 @@ The root `shenanigans/` folder is a deliberately unserious log of ChatGPT's occa
 ## 10. Change protocol for future work
 
 1. Read this file and inspect the actual source before proposing a change.
-2. Keep game rules in `src/game.js`, tower definitions in `src/towers.js`, Bloon stats in `src/bloons.js`, DOM behavior in `src/ui.js`, and boot/input wiring in `src/main.js` unless there is a concrete architectural reason to move them.
+2. Keep game rules in `src/game.js`, tower definitions in `src/towers.js`, Bloon stats in `src/bloons.js`, DOM behavior in `src/ui.js`, rendering in `src/renderer/`, scheduling in `src/engine/`, and boot/input wiring in `src/main.js.
 3. Keep asset filenames synchronized with the references in `Game.loadAssets()` and `UI.buildButtons()`.
 4. Add or update diagnostics when introducing a new asset type, module format, or build input.
 5. Run `python .github/scripts/build.py --check` and `python .github/scripts/build.py` after changes. Inspect the resulting `dist/` tree.

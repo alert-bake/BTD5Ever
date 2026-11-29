@@ -1,6 +1,6 @@
 # BTD5Ever
 
-A standalone, mobile-first browser tower-defense prototype built with HTML Canvas, native JavaScript modules, CSS, and original SVG assets.
+A standalone, mobile-first browser tower-defense game built with PixiJS 8, native JavaScript modules, CSS, and original SVG assets.
 
 ## Live site
 
@@ -28,7 +28,9 @@ The diagnostic pass checks the HTML entry point, local HTML references, relative
 
 - `index.html`: browser entry point and game UI shell
 - `styles/main.css`: responsive mobile-first styling
-- `src/main.js`: initialization, animation loop, and pointer input
+- `src/main.js`: PixiJS initialization, scheduler wiring, and pointer input
+- `src/renderer/pixi-renderer.js`: PixiJS scene, SVG textures, and rendering
+- `src/engine/scheduler.js`: fixed-step simulation and independent timer-driven rendering
 - `src/game.js`: game state, rounds, track, towers, Bloon movement, combat, and Canvas rendering
 - `src/towers.js`: tower definitions and creation/upgrades
 - `src/bloons.js`: Bloon definitions and creation
@@ -37,6 +39,8 @@ The diagnostic pass checks the HTML entry point, local HTML references, relative
 - `.github/scripts/build.py`: Python standard-library build and diagnostics
 - `.github/workflows/build.yml`: automated build and Pages deployment
 - `shenanigans/`: clearly-labelled ChatGPT scripting notes and shitposts
+
+PixiJS 8.23.0 is loaded as a pinned browser ES module from jsDelivr. There are no npm, bundler, or build-time dependencies. The game targets 30 simulation ticks per second and 60 render callbacks per second using `setTimeout`; browser throttling means these are targets, not hard real-time guarantees.
 
 The prototype currently has three tower types and five basic Bloon tiers. Three-path upgrades, child-spawning Bloon hierarchy, and true projectile pierce are not implemented yet.
 

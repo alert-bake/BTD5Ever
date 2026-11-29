@@ -7,5 +7,5 @@ export const BLOONS = [
 ];
 
 export function createBloon(tier, start) {
-  return { tier, hp: BLOONS[tier].hp, distance: 0, slow: 0, x: start[0], y: start[1], dead: false };
+  return { tier, hp: BLOONS[tier].hp, distance: 0, slow: 0, x: start[0], y: start[1], prevX: start[0], prevY: start[1], dead: false };
 }

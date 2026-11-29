@@ -6,7 +6,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export class Game {
   constructor() {
-    this.width = 390; this.height = 844; this.dpr = 1;
+    this.width = 390; this.height = 844;
     this.money = 650; this.lives = 40; this.round = 0;
     this.best = Number(localStorage.getItem("btd5ever.best") || 0);
     this.bloons = []; this.towers = []; this.projectiles = []; this.particles = [];
@@ -14,30 +14,23 @@ export class Game {
     this.nextRoundTimer = 4; this.speed = 1; this.selected = null; this.placing = "dart";
     this.gameOver = false; this.shake = 0; this.floaters = []; this.message = "";
     this.track = []; this.cumulative = []; this.trackLength = 0;
-    this.assets = new Map(); this.onChange = () => {};
-  }
-  async loadAssets() {
-    const names = ["dart-monkey","dart-green-headband","dart-red-headband","dart-spike-o-pult","dart-juggernaut","dart-triple-darts","dart-super-monkey-fan-club","bomb-tower","ice-tower","castle","red","blue","green","yellow","pink"];
-    await Promise.all(names.map(async name => {
-      const image = new Image();
-      image.src = "assets/" + (name.includes("monkey") || name.startsWith("dart-") || name.includes("tower") || name === "castle" ? "towers" : "bloons") + "/" + name + ".svg?v=3";
-      try { await image.decode(); this.assets.set(name, image); } catch { /* Canvas fallback remains available. */ }
-    }));
+    this.onChange = () => {};
   }
   resize() {
     const scale = innerWidth / 390;
-    this.scale = scale; this.width = 390; this.height = innerHeight / scale;
-    this.dpr = Math.min(devicePixelRatio || 1, 2);
-    this.canvas.width = Math.round(innerWidth * this.dpr);
-    this.canvas.height = Math.round(innerHeight * this.dpr);
-    this.canvas.style.width = innerWidth + "px"; this.canvas.style.height = innerHeight + "px";
-    this.pathTop = 105; this.pathBottom = this.height - 230;
-    const points = TRACK.map(([x,y]) => [x*this.width, this.pathTop+y*(this.pathBottom-this.pathTop)]);
-    this.track = points; this.cumulative = [0];
-    for (let i=1;i<points.length;i++) this.cumulative[i] = this.cumulative[i-1] + Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]);
+    this.scale = scale;
+    this.width = 390;
+    this.height = innerHeight / scale;
+    this.pathTop = 105;
+    this.pathBottom = this.height - 230;
+    const points = TRACK.map(([x, y]) => [x * this.width, this.pathTop + y * (this.pathBottom - this.pathTop)]);
+    this.track = points;
+    this.cumulative = [0];
+    for (let i = 1; i < points.length; i++) {
+      this.cumulative[i] = this.cumulative[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
+    }
     this.trackLength = this.cumulative.at(-1);
   }
-  attachCanvas(canvas) { this.canvas = canvas; this.ctx = canvas.getContext("2d"); this.resize(); }
   positionAt(distance) {
     let i=1; while(i<this.track.length-1 && this.cumulative[i]<distance) i++;
     const span=this.cumulative[i]-this.cumulative[i-1], t=span ? (distance-this.cumulative[i-1])/span : 0;
@@ -108,7 +101,15 @@ export class Game {
     if(bloon.hp<=0) bloon.dead=true;
   }
   update(dt) {
-    if(this.gameOver) return;
+    if (this.gameOver) return;
+    for (const bloon of this.bloons) {
+      bloon.prevX = bloon.x;
+      bloon.prevY = bloon.y;
+    }
+    for (const projectile of this.projectiles) {
+      projectile.prevX = projectile.x;
+      projectile.prevY = projectile.y;
+    }
     const step=dt*this.speed;
     if(!this.active) {
       this.nextRoundTimer-=step;
@@ -137,10 +138,10 @@ export class Game {
         for(const b of this.bloons) if(!b.dead&&Math.hypot(b.x-t.x,b.y-t.y)<=t.range){b.slow=1.5+t.level*.5;if(t.level>1)this.pop(b,1);}
       } else if(t.type==="dart") {
         for(const victim of targets.slice(0,t.projectiles)) {
-          this.projectiles.push({x:t.x,y:t.y,target:victim,lx:victim.x,ly:victim.y,damage:t.damage,bomb:false,pierce:t.pierce});
+          this.projectiles.push({x:t.x,y:t.y,prevX:t.x,prevY:t.y,target:victim,lx:victim.x,ly:victim.y,damage:t.damage,bomb:false,pierce:t.pierce});
         }
       } else {
-        this.projectiles.push({x:t.x,y:t.y,target,lx:target.x,ly:target.y,damage:t.damage,bomb:true,pierce:1});
+        this.projectiles.push({x:t.x,y:t.y,prevX:t.x,prevY:t.y,target,lx:target.x,ly:target.y,damage:t.damage,bomb:true,pierce:1});
       }
     }
     for(const p of this.projectiles) {
@@ -158,44 +159,5 @@ export class Game {
     }
     this.projectiles=this.projectiles.filter(p=>!p.done);
     this.bloons=this.bloons.filter(b=>!b.dead);
-    this.onChange();
-  }
-  draw() {
-    const c=this.ctx;if(!c)return;
-    c.setTransform(this.dpr*this.scale,0,0,this.dpr*this.scale,0,0);
-    c.fillStyle="#4caf50";c.fillRect(0,0,this.width,this.height);
-    for(let i=0;i<70;i++){c.fillStyle=i%3?"#58b95c":"#43a047";c.fillRect((i*97)%this.width,(i*151)%this.height,18,6);}
-    c.lineCap="round";c.lineJoin="round";
-    [[48,"#7a5a2e"],[40,"#d2a96a"],[30,"#e3c08a"]].forEach(([w,color])=>{
-      c.strokeStyle=color;c.lineWidth=w;c.beginPath();this.track.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke();
-    });
-    this.drawAsset("castle",this.track.at(-2)[0],this.track.at(-2)[1]-30,68);
-    for(const t of this.towers){
-      if(t.type==="dart") {
-        // Dart Monkeys are organic overhead sprites, not icons mounted on circular bases.
-        c.fillStyle="rgba(0,0,0,.18)";c.beginPath();c.ellipse(t.x,t.y+13,18,6,0,0,Math.PI*2);c.fill();
-        this.drawAsset(getTowerAsset(t),t.x,t.y,52*t.scale);
-      } else {
-        c.fillStyle="rgba(0,0,0,.22)";c.beginPath();c.ellipse(t.x,t.y+15,17,7,0,0,Math.PI*2);c.fill();
-        c.fillStyle=TOWERS[t.type].color;c.strokeStyle="#263238";c.lineWidth=2;c.beginPath();c.arc(t.x,t.y,19,0,Math.PI*2);c.fill();c.stroke();
-        this.drawAsset(getTowerAsset(t),t.x,t.y-3,40*t.scale);
-      }
-      if(this.selected===t){c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.arc(t.x,t.y,t.range,0,Math.PI*2);c.stroke();}
-    }
-    if(this.placing&&!this.selected&&this.pointer){const [x,y]=this.pointer;c.strokeStyle=this.canPlace(x,y)?"#fff":"#f44";c.lineWidth=2;c.beginPath();c.arc(x,y,TOWERS[this.placing].range,0,Math.PI*2);c.stroke();}
-    for(const b of this.bloons)this.drawBloon(b);
-    for(const p of this.projectiles){c.fillStyle=p.bomb?"#212121":"#fff";c.beginPath();c.arc(p.x,p.y,p.bomb?6:3,0,Math.PI*2);c.fill();}
-    if(this.message){c.font="bold 18px system-ui";c.textAlign="center";c.lineWidth=4;c.strokeStyle="#000";c.strokeText(this.message,this.width/2,this.pathTop+35);c.fillStyle="#fff59d";c.fillText(this.message,this.width/2,this.pathTop+35);}
-  }
-  drawAsset(name,x,y,size) {
-    const img=this.assets.get(name);
-    if(img)this.ctx.drawImage(img,x-size/2,y-size/2,size,size);
-    else {this.ctx.fillStyle="#795548";this.ctx.beginPath();this.ctx.arc(x,y,size/3,0,Math.PI*2);this.ctx.fill();}
-  }
-  drawBloon(b) {
-    const c=this.ctx,def=BLOONS[b.tier];
-    c.fillStyle="rgba(0,0,0,.18)";c.beginPath();c.ellipse(b.x+3,b.y+14,9,4,0,0,Math.PI*2);c.fill();
-    this.drawAsset(def.name.toLowerCase(),b.x,b.y,28);
-    if(b.slow>0){c.strokeStyle="#b3e5fc";c.lineWidth=3;c.beginPath();c.ellipse(b.x,b.y,15,17,0,0,Math.PI*2);c.stroke();}
   }
 }
