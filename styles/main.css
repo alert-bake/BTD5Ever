@@ -1,0 +1,50 @@
+* { box-sizing: border-box; }
+:root {
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --panel: rgba(18, 35, 23, .94);
+  --gold: #ffe082;
+}
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #244d2b; }
+body { touch-action: none; user-select: none; -webkit-user-select: none; }
+#game-shell { position: fixed; inset: 0; overflow: hidden; }
+#game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#hud {
+  position: absolute; z-index: 2; top: max(12px, env(safe-area-inset-top));
+  left: 10px; right: 10px; min-height: 42px; padding: 10px 13px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  border: 1px solid rgba(255,255,255,.18); border-radius: 15px;
+  background: rgba(14, 28, 18, .82); color: white; font-weight: 800;
+  box-shadow: 0 4px 16px #0003; pointer-events: none;
+}
+.stat { white-space: nowrap; font-size: clamp(11px, 3.2vw, 15px); }
+.lives { color: #ff8a80; } .cash { color: var(--gold); }
+.best { color: #b0bec5; }
+#tower-panel {
+  position: absolute; z-index: 3; left: 10px; right: 10px;
+  bottom: max(10px, env(safe-area-inset-bottom)); min-height: 76px;
+  padding: 8px; display: flex; align-items: end; gap: 7px;
+  border: 1px solid rgba(255,255,255,.16); border-radius: 17px;
+  background: var(--panel); box-shadow: 0 5px 20px #0004;
+}
+.tower-buttons { display: flex; flex: 1; min-width: 0; gap: 6px; }
+button { color: white; border: 1px solid #ffffff30; border-radius: 11px; font: inherit; font-weight: 800; cursor: pointer; touch-action: manipulation; }
+.tower-button { flex: 1; min-width: 0; min-height: 58px; padding: 5px 2px; background: #3949ab; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.tower-button img { width: 27px; height: 27px; object-fit: contain; }
+.tower-button small { color: #ffe082; font-size: 11px; }
+.tower-button.active { outline: 3px solid white; background: #ef8d17; }
+.tower-button:disabled { opacity: .42; }
+.go-button { width: 62px; min-width: 62px; min-height: 58px; background: #e65100; }
+.selected-info { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); padding: 9px; border-radius: 13px; background: var(--panel); color: white; display: flex; align-items: center; gap: 7px; box-shadow: 0 4px 16px #0004; }
+.selected-info[hidden] { display: none; }
+.selected-copy { flex: 1; min-width: 0; font-size: 12px; }
+.selected-copy strong { display: block; font-size: 14px; }
+.selected-info button { min-height: 43px; padding: 5px 10px; background: #388e3c; font-size: 12px; }
+.selected-info .sell { background: #c62828; }
+#message { position: absolute; z-index: 4; left: 50%; top: 17%; transform: translateX(-50%); color: white; font-weight: 800; text-shadow: 0 2px 4px #000; pointer-events: none; text-align: center; }
+#game-over { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; background: #0009; }
+#game-over[hidden] { display: none; }
+.game-over-card { width: min(88vw, 360px); padding: 24px; text-align: center; border-radius: 18px; background: #183b22; color: white; box-shadow: 0 12px 40px #0008; }
+.game-over-card h1 { margin: 0 0 8px; }
+.game-over-card button { margin-top: 10px; padding: 12px 20px; background: #e65100; }
+@media (max-width: 360px) { #hud { padding: 8px; } .stat { font-size: 11px; } .tower-button { font-size: 11px; } }

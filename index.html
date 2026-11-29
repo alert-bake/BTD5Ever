@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#173b22">
+  <title>BTD5Ever</title>
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+  <main id="game-shell" aria-label="BTD5Ever tower defense game">
+    <canvas id="game" aria-label="Game board"></canvas>
+    <section id="hud" aria-live="polite">
+      <div class="stat lives">♥ <span id="lives">40</span></div>
+      <div class="stat cash">$<span id="cash">650</span></div>
+      <div class="stat round">Round <span id="round">0</span></div>
+      <div class="stat best">Best <span id="best">0</span></div>
+    </section>
+    <section id="tower-panel" aria-label="Tower selection">
+      <div id="selected-info" class="selected-info" hidden></div>
+      <div id="tower-buttons" class="tower-buttons"></div>
+      <button id="go-button" class="go-button" type="button">GO</button>
+    </section>
+    <div id="message" role="status"></div>
+    <div id="game-over" hidden>
+      <div class="game-over-card">
+        <h1>Game over</h1>
+        <p id="game-over-detail"></p>
+        <button id="restart-button" type="button">Play again</button>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
