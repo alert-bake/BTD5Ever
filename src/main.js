@@ -1,15 +1,15 @@
 import { Application } from "https://cdn.jsdelivr.net/npm/pixi.js@8.23.0/dist/pixi.min.mjs";
-import { Game } from "./game.js?v=5";
-import { UI } from "./ui.js?v=5";
-import { PixiRenderer } from "./renderer/pixi-renderer.js?v=5";
-import { GameScheduler, GAME_TIMING } from "./engine/scheduler.js?v=5";
+import { Game } from "./game.js?v=6";
+import { UI } from "./ui.js?v=6";
+import { PixiRenderer } from "./renderer/pixi-renderer.js?v=6";
+import { GameScheduler, GAME_TIMING } from "./engine/scheduler.js?v=6";
 
 const game = new Game();
 game.resize();
 
 const app = new Application();
+// Keep PixiJS resize automation disabled; its queued resize path uses RAF.
 await app.init({
-  resizeTo: window,
   autoStart: false,
   sharedTicker: false,
   antialias: true,
