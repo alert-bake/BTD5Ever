@@ -1,5 +1,5 @@
-import { Game } from "./game.js";
-import { UI } from "./ui.js";
+import { Game } from "./game.js?v=3";
+import { UI } from "./ui.js?v=3";
 
 const canvas=document.querySelector("#game");
 const game=new Game();
