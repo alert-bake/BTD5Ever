@@ -18,7 +18,8 @@ BTD5Ever is a small, standalone, browser-based tower-defense prototype inspired 
 - `assets/towers/*.svg` contains the Dart Monkey, Bomb Tower, Ice Tower, and castle artwork.
 - `assets/bloons/*.svg` contains the Red, Blue, Green, Yellow, and Pink Bloon artwork.
 - `.github/scripts/build.py` validates the project and copies the runtime site into `dist/`.
-- `.github/workflows/build.yml` runs diagnostics, builds the site, and uploads `dist/` as a workflow artifact.
+- `.github/workflows/build.yml` runs diagnostics, builds the site, and deploys `dist/` to GitHub Pages for pushes to `main`. Pull requests build but do not deploy.
+- `shenanigans/*.md` contains optional, clearly-labelled humorous scripting notes. These are not game documentation and must never become runtime dependencies.
 
 ## 3. Game initialization and frame loop
 
@@ -80,7 +81,7 @@ The game is drawn entirely on the 2D Canvas. The SVGs are loaded as `Image` obje
 - `UI.refresh()` rebuilds the selected-tower panel with `innerHTML`; preserve the IDs and listeners it expects (`#upgrade`, `#sell`).
 - `localStorage` is accessed by `Game` during construction. If making the game run in restricted embedded contexts, guard storage access.
 
-## 8. Build, test, and diagnose
+## 8. Build, test, and deploy
 
 No third-party Python dependencies are required. Use Python 3.10+.
 
@@ -94,9 +95,13 @@ Open `http://localhost:8000`. Do not open `index.html` as a `file://` URL becaus
 
 The diagnostic command should fail with a non-zero exit code if the entry page, local HTML assets, relative JS imports, CSS `url(...)` assets, or SVG/XML files are invalid. `--check` must not modify `dist/`. A normal build recreates `dist/` from the source tree and copies only deployable website files, not repository documentation or Python tooling.
 
-GitHub Actions runs these same check and build steps on pushes to `main`, pull requests, and manual dispatch. It uploads the resulting `dist/` directory as the `btd5ever-site` workflow artifact. This is a build artifact, not an automatic GitHub Pages deployment.
+GitHub Actions runs the check and build on pushes to `main`, pull requests, and manual dispatch. For non-PR events, it deploys the generated `dist/` artifact to GitHub Pages. The repository's Pages setting must be configured to use **GitHub Actions** as its source. A successful deployment is published at `https://alert-bake.github.io/BTD5Ever/`.
 
-## 9. Change protocol for future work
+## 9. Shenanigans folder
+
+The root `shenanigans/` folder is a deliberately unserious log of ChatGPT's occasional scripting commentary. Each entry is a standalone Markdown shitpost, ideally tied to a real change just made. ChatGPT may use a playful first-person narrator, but must clearly identify itself as ChatGPT and must not claim to be a human. These files are optional project flavor, not technical authority, and must never be imported into the game or treated as implementation instructions.
+
+## 10. Change protocol for future work
 
 1. Read this file and inspect the actual source before proposing a change.
 2. Keep game rules in `src/game.js`, tower definitions in `src/towers.js`, Bloon stats in `src/bloons.js`, DOM behavior in `src/ui.js`, and boot/input wiring in `src/main.js` unless there is a concrete architectural reason to move them.
