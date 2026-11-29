@@ -20,7 +20,7 @@ export class Game {
     const names = ["dart-monkey","dart-green-headband","dart-red-headband","dart-spike-o-pult","dart-juggernaut","dart-triple-darts","dart-super-monkey-fan-club","bomb-tower","ice-tower","castle","red","blue","green","yellow","pink"];
     await Promise.all(names.map(async name => {
       const image = new Image();
-      image.src = "assets/" + (name.includes("monkey") || name.startsWith("dart-") || name.includes("tower") || name === "castle" ? "towers" : "bloons") + "/" + name + ".svg?v=2";
+      image.src = "assets/" + (name.includes("monkey") || name.startsWith("dart-") || name.includes("tower") || name === "castle" ? "towers" : "bloons") + "/" + name + ".svg?v=3";
       try { await image.decode(); this.assets.set(name, image); } catch { /* Canvas fallback remains available. */ }
     }));
   }
