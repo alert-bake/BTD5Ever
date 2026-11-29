@@ -13,7 +13,7 @@ BTD5Ever is a small, standalone, browser-based tower-defense prototype inspired 
 - `src/main.js` initializes PixiJS, constructs `Game`, `PixiRenderer`, and `UI`, loads SVG textures, starts the scheduler, converts pointer coordinates into game coordinates, and routes pointer input.
 - `src/renderer/pixi-renderer.js` owns the PixiJS scene graph, SVG texture loading, world rendering, and render interpolation. It does not own game rules.
 - `src/engine/scheduler.js` owns the fixed-step simulation clock and independent render cadence. It uses `setTimeout`, not `requestAnimationFrame` or the PixiJS ticker.
-- `src/game.js` owns game state, track geometry, tower placement, rounds, Bloon movement, targeting, attacks, damage, rewards, and Canvas drawing.
+- `src/game.js` owns game state, track geometry, tower placement, rounds, Bloon movement, targeting, attacks, damage, and rewards.
 - `src/towers.js` is the source of truth for tower definitions, tower instance creation, and generic upgrade pricing.
 - `src/bloons.js` is the source of truth for Bloon tier stats and Bloon instance creation.
 - `src/ui.js` creates the tower buttons and updates the HUD, selected-tower controls, speed/GO button, and game-over overlay.
@@ -23,11 +23,13 @@ BTD5Ever is a small, standalone, browser-based tower-defense prototype inspired 
 - `.github/workflows/build.yml` runs diagnostics, builds the site, and deploys `dist/` to GitHub Pages for pushes to `main`. Pull requests build but do not deploy.
 - `shenanigans/*.md` contains optional, clearly-labelled humorous scripting notes. These are not game documentation and must never become runtime dependencies.
 
-## 3. Game initialization and frame loop
+## 3. Game initialization and timing
 
-`src/main.js` obtains `#game`, creates `new Game()`, attaches the canvas, creates `new UI(game)`, connects `game.onChange` to `ui.refresh()`, and awaits `game.loadAssets()`. It then starts `requestAnimationFrame(frame)`. Each frame clamps elapsed time to 0.05 seconds, calls `game.update(dt)`, calls `game.draw()`, refreshes the UI about every 0.15 seconds, and schedules the next frame.
+`src/main.js` initializes a PixiJS `Application` with its automatic ticker disabled, replaces the placeholder canvas with the Pixi canvas, creates `Game`, `PixiRenderer`, and `UI`, loads SVG textures, and starts `GameScheduler`. PixiJS is used only for rendering. Game rules and state remain in `Game`.
 
-The canvas uses a logical width of 390 units. `Game.resize()` scales that coordinate system to the viewport width, derives logical height from viewport height, caps device pixel ratio at 2, sizes the backing canvas, and rebuilds the track points. Pointer coordinates are converted from client pixels to logical coordinates using `game.scale`.
+The scheduler configuration is exported as `GAME_TIMING` from `src/engine/scheduler.js`. Defaults are 30 fixed simulation ticks per second and 60 render callbacks per second. Both are driven by a timer-based pump using `setTimeout`; neither `requestAnimationFrame` nor the PixiJS ticker is used. The simulation accumulates elapsed time and runs fixed-size updates. It caps catch-up work at five ticks and drops excess whole-tick backlog after severe stalls to avoid a spiral of death. Rendering interpolates Bloon positions between the previous and current simulation states. When the document is hidden, the scheduler pauses; it resets its clock when the page becomes visible again. Browser timers are not real-time, so 30 TPS and 60 FPS are targets rather than guarantees.
+
+The game uses a logical width of 390 units. `Game.resize()` scales that coordinate system to the viewport width, derives logical height from viewport height, and rebuilds the track points. PixiJS handles backing resolution and caps device pixel ratio at 2. Pointer coordinates are converted from client pixels to logical coordinates using `game.scale`.
 
 ## 4. Current game rules and data
 
@@ -67,7 +69,7 @@ Targeting chooses the in-range, living Bloon with the greatest distance traveled
 
 ## 6. Track and rendering
 
-The track is a normalized sequence of points in `src/game.js` (`TRACK`). It is converted into logical canvas coordinates between `pathTop` and `pathBottom`. Cumulative segment lengths let `positionAt(distance)` place Bloons along the path. `distanceFromTrack(x, y)` computes the nearest distance from a candidate tower position to any track segment.
+The track is a normalized sequence of points in `src/game.js` (`TRACK`). It is converted into logical world coordinates between `pathTop` and `pathBottom`. Cumulative segment lengths let `positionAt(distance)` place Bloons along the path. `distanceFromTrack(x, y)` computes the nearest distance from a candidate tower position to any track segment.
 
 The game is rendered by PixiJS using WebGL. The SVGs are loaded as PixiJS textures and displayed as sprites. If an SVG fails to load, `drawAsset` uses a simple circle fallback, so missing artwork should not crash the simulation. The SVGs are original project assets and should remain SVG rather than being replaced with generated raster art. Dart Monkey art is designed from an overhead gameplay view, not a front-facing character portrait. The face is small and asymmetrically tucked toward the lower-right edge of the head, with one hand and dart visible at the side; most of the body stays hidden. Upgrade variants should preserve this shared silhouette while changing only their appropriate headband, equipment, or themed details.
 

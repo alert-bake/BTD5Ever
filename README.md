@@ -31,7 +31,7 @@ The diagnostic pass checks the HTML entry point, local HTML references, relative
 - `src/main.js`: PixiJS initialization, scheduler wiring, and pointer input
 - `src/renderer/pixi-renderer.js`: PixiJS scene, SVG textures, and rendering
 - `src/engine/scheduler.js`: fixed-step simulation and independent timer-driven rendering
-- `src/game.js`: game state, rounds, track, towers, Bloon movement, combat, and Canvas rendering
+- `src/game.js`: game state, rounds, track, towers, Bloon movement, combat, and fixed-step updates
 - `src/towers.js`: tower definitions and creation/upgrades
 - `src/bloons.js`: Bloon definitions and creation
 - `src/ui.js`: HUD, tower controls, and game-over UI

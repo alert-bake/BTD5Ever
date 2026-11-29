@@ -1,8 +1,8 @@
 import { Application } from "https://cdn.jsdelivr.net/npm/pixi.js@8.23.0/dist/pixi.min.mjs";
-import { Game } from "./game.js?v=4";
-import { UI } from "./ui.js?v=4";
-import { PixiRenderer } from "./renderer/pixi-renderer.js?v=4";
-import { GameScheduler } from "./engine/scheduler.js?v=4";
+import { Game } from "./game.js?v=5";
+import { UI } from "./ui.js?v=5";
+import { PixiRenderer } from "./renderer/pixi-renderer.js?v=5";
+import { GameScheduler, GAME_TIMING } from "./engine/scheduler.js?v=5";
 
 const game = new Game();
 game.resize();
@@ -74,9 +74,7 @@ window.addEventListener("resize", () => renderer.resize());
 
 let uiClock = 0;
 const scheduler = new GameScheduler({
-  simulationHz: 30,
-  renderHz: 60,
-  maxCatchUpTicks: 5,
+  ...GAME_TIMING,
   onTick: (step) => game.update(step),
   onFrame: (alpha, elapsed) => {
     renderer.render(alpha);

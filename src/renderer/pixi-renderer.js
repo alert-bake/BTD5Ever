@@ -46,7 +46,7 @@ export class PixiRenderer {
 
   async loadAssets() {
     await Promise.all(ASSETS.map(async ([name, path]) => {
-      const texture = await Assets.load("assets/" + path + ".svg?v=4");
+      const texture = await Assets.load("assets/" + path + ".svg?v=5");
       this.textures.set(name, texture);
     }));
     const castleTexture = this.textures.get("castle");
@@ -153,11 +153,11 @@ export class PixiRenderer {
       (tower) => (tower.type === "dart" ? 52 : 40) * tower.scale
     );
 
+    const renderedBloonPositions = new Map();
     for (const bloon of game.bloons) {
       const x = (bloon.prevX ?? bloon.x) + (bloon.x - (bloon.prevX ?? bloon.x)) * alpha;
       const y = (bloon.prevY ?? bloon.y) + (bloon.y - (bloon.prevY ?? bloon.y)) * alpha;
-      bloon.renderX = x;
-      bloon.renderY = y;
+      renderedBloonPositions.set(bloon, [x, y]);
       this.bloonShadowLayer.ellipse(x + 3, y + 14, 9, 4).fill({ color: 0x000000, alpha: 0.18 });
       if (bloon.slow > 0) {
         this.overlay.ellipse(x, y, 15, 17).stroke({ color: 0xb3e5fc, width: 3 });
@@ -167,7 +167,7 @@ export class PixiRenderer {
     this.syncSprites(
       game.bloons, this.bloonSprites, this.bloonLayer,
       (bloon) => BLOONS[bloon.tier].name.toLowerCase(),
-      (bloon) => [bloon.renderX ?? bloon.x, bloon.renderY ?? bloon.y],
+      (bloon) => renderedBloonPositions.get(bloon) ?? [bloon.x, bloon.y],
       () => 28
     );
 

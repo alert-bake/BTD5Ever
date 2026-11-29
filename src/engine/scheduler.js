@@ -1,3 +1,5 @@
+export const GAME_TIMING = Object.freeze({ simulationHz: 30, renderHz: 60, maxCatchUpTicks: 5 });
+
 /**
  * Timer-driven fixed-step scheduler.
  * Simulation and rendering have separate rates; neither uses requestAnimationFrame.
