@@ -1,4 +1,4 @@
-import { TOWERS, createTower, upgradeCost } from "./towers.js";
+import { TOWERS, createTower, upgradeCost, getUpgrade, canUpgrade, getTowerAsset } from "./towers.js";
 import { BLOONS, createBloon } from "./bloons.js";
 
 const TRACK = [[-.08,.04],[.82,.04],[.82,.26],[.18,.26],[.18,.48],[.82,.48],[.82,.70],[.18,.70],[.18,.94],[1.08,.94]];
@@ -16,30 +16,27 @@ export class Game {
     this.track = []; this.cumulative = []; this.trackLength = 0;
     this.assets = new Map(); this.onChange = () => {};
   }
-
   async loadAssets() {
-    const names = ["dart-monkey","bomb-tower","ice-tower","castle","red","blue","green","yellow","pink"];
+    const names = ["dart-monkey","dart-green-headband","dart-red-headband","dart-spike-o-pult","dart-juggernaut","dart-triple-darts","dart-super-monkey-fan-club","bomb-tower","ice-tower","castle","red","blue","green","yellow","pink"];
     await Promise.all(names.map(async name => {
       const image = new Image();
-      image.src = `assets/${name.includes("monkey") || name.includes("tower") || name === "castle" ? "towers" : "bloons"}/${name}.svg`;
+      image.src = "assets/" + (name.includes("monkey") || name.startsWith("dart-") || name.includes("tower") || name === "castle" ? "towers" : "bloons") + "/" + name + ".svg";
       try { await image.decode(); this.assets.set(name, image); } catch { /* Canvas fallback remains available. */ }
     }));
   }
-
   resize() {
     const scale = innerWidth / 390;
     this.scale = scale; this.width = 390; this.height = innerHeight / scale;
     this.dpr = Math.min(devicePixelRatio || 1, 2);
     this.canvas.width = Math.round(innerWidth * this.dpr);
     this.canvas.height = Math.round(innerHeight * this.dpr);
-    this.canvas.style.width = `${innerWidth}px`; this.canvas.style.height = `${innerHeight}px`;
+    this.canvas.style.width = innerWidth + "px"; this.canvas.style.height = innerHeight + "px";
     this.pathTop = 105; this.pathBottom = this.height - 230;
     const points = TRACK.map(([x,y]) => [x*this.width, this.pathTop+y*(this.pathBottom-this.pathTop)]);
     this.track = points; this.cumulative = [0];
     for (let i=1;i<points.length;i++) this.cumulative[i] = this.cumulative[i-1] + Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]);
     this.trackLength = this.cumulative.at(-1);
   }
-
   attachCanvas(canvas) { this.canvas = canvas; this.ctx = canvas.getContext("2d"); this.resize(); }
   positionAt(distance) {
     let i=1; while(i<this.track.length-1 && this.cumulative[i]<distance) i++;
@@ -68,12 +65,28 @@ export class Game {
     this.selected=[...this.towers].reverse().find(t=>Math.hypot(t.x-x,t.y-y)<25) || null;
     this.onChange();
   }
-  upgrade(tower=this.selected) {
-    if(!tower || tower.level>=3) return false;
-    const cost=upgradeCost(tower); if(this.money<cost) return false;
-    this.money-=cost; tower.spent+=cost; tower.level++;
-    tower.range*=1.12; tower.rate*=.82;
-    if(tower.type!=="ice") tower.damage += tower.level===2 ? 0 : 1;
+  upgrade(tower=this.selected,path=0) {
+    if(!tower) return false;
+    if(tower.type==="dart") {
+      if(!canUpgrade(tower,path)) return false;
+      const upgrade=getUpgrade(tower,path), cost=upgradeCost(tower,path);
+      if(this.money<cost) return false;
+      this.money-=cost; tower.spent+=cost; tower.path[path-1]++;
+      const effect=upgrade.effect;
+      if(effect.range) tower.range+=effect.range;
+      if(effect.rateMultiplier) tower.rate*=effect.rateMultiplier;
+      if(effect.damage) tower.damage+=effect.damage;
+      if(effect.projectiles) tower.projectiles=effect.projectiles;
+      if(effect.pierce) tower.pierce=effect.pierce;
+      tower.level=tower.path[0]+tower.path[1];
+    } else {
+      if(tower.level>=3) return false;
+      const cost=upgradeCost(tower);
+      if(this.money<cost) return false;
+      this.money-=cost; tower.spent+=cost; tower.level++;
+      tower.range*=1.12; tower.rate*=.82;
+      if(tower.type!=="ice" && tower.level!==2) tower.damage++;
+    }
     tower.scale=1.5; this.onChange(); return true;
   }
   sell(tower=this.selected) {
@@ -105,7 +118,7 @@ export class Game {
         if(this.spawnTimer<=0) { this.bloons.push(createBloon(this.queue.shift(),this.track[0])); this.spawnTimer=this.spawnGap; }
       } else if(!this.bloons.length) {
         this.active=false; this.nextRoundTimer=4; this.money+=100+this.round*8;
-        this.message=`Round ${this.round} cleared! +$${100+this.round*8}`;
+        this.message="Round " + this.round + " cleared! +$" + (100+this.round*8);
         if(this.round>this.best){this.best=this.round;localStorage.setItem("btd5ever.best",String(this.best));}
       }
     }
@@ -116,14 +129,17 @@ export class Game {
     }
     for(const t of this.towers) {
       t.cooldown-=step; t.scale+=(1-t.scale)*Math.min(1,step*10); if(t.cooldown>0) continue;
-      const target=this.bloons.filter(b=>!b.dead&&Math.hypot(b.x-t.x,b.y-t.y)<=t.range).sort((a,b)=>b.distance-a.distance)[0];
-      if(!target) continue;
+      const targets=this.bloons.filter(b=>!b.dead&&Math.hypot(b.x-t.x,b.y-t.y)<=t.range).sort((a,b)=>b.distance-a.distance);
+      const target=targets[0]; if(!target) continue;
       t.cooldown=t.rate; t.scale=1.25;
       if(t.type==="ice") {
         for(const b of this.bloons) if(!b.dead&&Math.hypot(b.x-t.x,b.y-t.y)<=t.range){b.slow=1.5+t.level*.5;if(t.level>1)this.pop(b,1);}
+      } else if(t.type==="dart") {
+        for(const victim of targets.slice(0,t.projectiles)) {
+          this.projectiles.push({x:t.x,y:t.y,target:victim,lx:victim.x,ly:victim.y,damage:t.damage,bomb:false,pierce:t.pierce});
+        }
       } else {
-        this.projectiles.push({x:t.x,y:t.y,target,lx:target.x,ly:target.y,damage:t.damage,bomb:t.type==="bomb"});
-        if(t.type==="dart"&&t.level>=3)this.projectiles.push({x:t.x,y:t.y,target,lx:target.x,ly:target.y,damage:t.damage,bomb:false});
+        this.projectiles.push({x:t.x,y:t.y,target,lx:target.x,ly:target.y,damage:t.damage,bomb:true,pierce:1});
       }
     }
     for(const p of this.projectiles) {
@@ -132,7 +148,11 @@ export class Game {
       if(d<=velocity+6) {
         p.done=true;
         if(p.bomb){for(const b of this.bloons)if(Math.hypot(b.x-p.lx,b.y-p.ly)<48)this.pop(b,p.damage);}
-        else if(p.target&&!p.target.dead)this.pop(p.target,p.damage);
+        else {
+          const victims=this.bloons.filter(b=>!b.dead&&Math.hypot(b.x-p.lx,b.y-p.ly)<30).sort((a,b)=>b.distance-a.distance).slice(0,p.pierce);
+          if(!victims.length&&p.target&&!p.target.dead)victims.push(p.target);
+          for(const b of victims)this.pop(b,p.damage);
+        }
       } else if(d>0){p.x+=dx/d*velocity;p.y+=dy/d*velocity;}
     }
     this.projectiles=this.projectiles.filter(p=>!p.done);
@@ -152,7 +172,7 @@ export class Game {
     for(const t of this.towers){
       c.fillStyle="rgba(0,0,0,.22)";c.beginPath();c.ellipse(t.x,t.y+15,17,7,0,0,Math.PI*2);c.fill();
       c.fillStyle=TOWERS[t.type].color;c.strokeStyle="#263238";c.lineWidth=2;c.beginPath();c.arc(t.x,t.y,19,0,Math.PI*2);c.fill();c.stroke();
-      this.drawAsset(TOWERS[t.type].asset,t.x,t.y-3,40*t.scale);
+      this.drawAsset(getTowerAsset(t),t.x,t.y-3,40*t.scale);
       if(this.selected===t){c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.arc(t.x,t.y,t.range,0,Math.PI*2);c.stroke();}
     }
     if(this.placing&&!this.selected&&this.pointer){const [x,y]=this.pointer;c.strokeStyle=this.canPlace(x,y)?"#fff":"#f44";c.lineWidth=2;c.beginPath();c.arc(x,y,TOWERS[this.placing].range,0,Math.PI*2);c.stroke();}
