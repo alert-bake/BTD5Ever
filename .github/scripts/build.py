@@ -42,7 +42,7 @@ def runtime_files(source: Path) -> list[Path]:
     return sorted(set(files))
 
 def local_path(value: str) -> str | None:
-    value = value.strip().strip("'\\" ")
+    value = value.strip().strip(" '\"")
     if not value or value.startswith(("#", "data:", "blob:", "javascript:", "mailto:", "tel:")):
         return None
     parsed = urlsplit(value)
