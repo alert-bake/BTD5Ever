@@ -4,14 +4,14 @@ export const TOWERS = {
     damage: 1, color: "#8d6e63", asset: "dart-monkey",
     paths: [
       [
-        { name: "Long Range Darts", cost: 100, effect: { range: 15 } },
-        { name: "Enhanced Eyesight", cost: 150, effect: { range: 15 } },
+        { name: "Long Range Darts", cost: 100, effect: { range: 15 }, asset: "dart-green-headband" },
+        { name: "Enhanced Eyesight", cost: 150, effect: { range: 15 }, asset: "dart-red-headband" },
         { name: "Spike-O-Pult", cost: 300, effect: { damage: 2, pierce: 4 }, asset: "dart-spike-o-pult" },
         { name: "Juggernaut", cost: 1800, effect: { damage: 5, pierce: 12 }, asset: "dart-juggernaut" }
       ],
       [
-        { name: "Quick Shots", cost: 100, effect: { rateMultiplier: .9 } },
-        { name: "Very Quick Shots", cost: 250, effect: { rateMultiplier: .8 } },
+        { name: "Quick Shots", cost: 100, effect: { rateMultiplier: .9 }, asset: "dart-green-headband" },
+        { name: "Very Quick Shots", cost: 250, effect: { rateMultiplier: .8 }, asset: "dart-red-headband" },
         { name: "Triple Darts", cost: 400, effect: { projectiles: 3 }, asset: "dart-triple-darts" },
         { name: "Super Monkey Fan Club", cost: 7500, effect: { damage: 1, projectiles: 5 }, asset: "dart-super-monkey-fan-club" }
       ]
@@ -50,11 +50,10 @@ export function upgradeCost(tower, path = 0) {
 export function getTowerAsset(tower) {
   if (tower.type !== "dart") return TOWERS[tower.type].asset;
   const top = tower.path[0], bottom = tower.path[1];
-  if (top >= 4) return "dart-juggernaut";
-  if (top >= 3) return "dart-spike-o-pult";
-  if (bottom >= 4) return "dart-super-monkey-fan-club";
-  if (bottom >= 3) return "dart-triple-darts";
-  if (Math.max(top, bottom) >= 2) return "dart-red-headband";
-  if (Math.max(top, bottom) >= 1) return "dart-green-headband";
-  return "dart-monkey";
+  if (top >= 3) return TOWERS.dart.paths[0][top - 1].asset;
+  if (bottom >= 3) return TOWERS.dart.paths[1][bottom - 1].asset;
+  const highest = Math.max(top, bottom);
+  if (!highest) return TOWERS.dart.asset;
+  const path = top >= bottom ? 0 : 1;
+  return TOWERS.dart.paths[path][highest - 1].asset;
 }
