@@ -1,6 +1,6 @@
 # BTD5Ever
 
-A standalone, browser-based tower-defense prototype. The game source and original SVG assets are bundled in `BTD5Ever-project.zip`; `build.py` validates the archive and builds the static site.
+A standalone, mobile-first browser tower-defense prototype built with HTML Canvas, native JavaScript modules, CSS, and original SVG assets.
 
 ## Build and diagnose
 
@@ -14,13 +14,19 @@ python -m http.server 8000 --directory dist
 
 Open `http://localhost:8000`.
 
-The build checks archive integrity, the HTML entry point, local HTML references, JavaScript imports, and CSS asset paths. It exits with a non-zero status when it finds a problem.
+The diagnostic pass checks the HTML entry point, local HTML references, relative JavaScript imports, CSS asset paths, and SVG/XML validity. It exits with a non-zero status when it finds a problem. A normal build recreates `dist/` with only the files needed to run the game.
 
-## Layout
+## Project layout
 
-- `BTD5Ever-project.zip`: modular game source, CSS, and hand-authored SVG assets
-- `build.py`: validation and static build pipeline
-- `.github/workflows/pages.yml`: automated build and GitHub Pages deployment
+- `index.html`: browser entry point and game UI shell
+- `styles/main.css`: responsive mobile-first styling
+- `src/main.js`: initialization, animation loop, and pointer input
+- `src/game.js`: game state, rounds, track, towers, Bloon movement, combat, and Canvas rendering
+- `src/towers.js`: tower definitions and creation/upgrades
+- `src/bloons.js`: Bloon definitions and creation
+- `src/ui.js`: HUD, tower controls, and game-over UI
+- `assets/`: original SVG game artwork
+- `build.py`: Python standard-library build and diagnostics
 
 The prototype currently has three tower types and five basic Bloon tiers. Three-path upgrades, child-spawning Bloon hierarchy, and true projectile pierce are not implemented yet.
 
