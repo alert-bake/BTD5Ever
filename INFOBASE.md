@@ -18,7 +18,6 @@ BTD5Ever is a small, standalone, browser-based tower-defense prototype inspired 
 - `assets/towers/*.svg` contains the Dart Monkey, Bomb Tower, Ice Tower, and castle artwork.
 - `assets/bloons/*.svg` contains the Red, Blue, Green, Yellow, and Pink Bloon artwork.
 - `build.py` validates the project and copies the runtime site into `dist/`.
-- `BTD5Ever-project.zip.b64` is a base64-encoded ZIP snapshot of the original modular game source. It is a bootstrap/source fallback for environments where the unpacked project tree is not present. The archive has a top-level `BTD5Ever/` directory.
 
 ## 3. Game initialization and frame loop
 
