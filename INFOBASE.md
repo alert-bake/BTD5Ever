@@ -15,7 +15,7 @@ BTD5Ever is a small, standalone, browser-based tower-defense prototype inspired 
 - `src/towers.js` is the source of truth for tower definitions, tower instance creation, and generic upgrade pricing.
 - `src/bloons.js` is the source of truth for Bloon tier stats and Bloon instance creation.
 - `src/ui.js` creates the tower buttons and updates the HUD, selected-tower controls, speed/GO button, and game-over overlay.
-- `assets/towers/*.svg` contains the Dart Monkey upgrade variants, Bomb Tower, Ice Tower, and castle artwork.
+- `assets/towers/*.svg` contains the Dart Monkey upgrade variants, Bomb Tower, Ice Tower, and castle artwork. Dart Monkey sprites use a compact overhead silhouette: oversized round head, side ears, small face angled into the playfield, curled tail, and one visible dart-holding hand. Keep this camera orientation consistent across every upgrade; do not draw front-facing portraits or full upright bodies.
 - `assets/bloons/*.svg` contains the Red, Blue, Green, Yellow, and Pink Bloon artwork.
 - `.github/scripts/build.py` validates the project and copies the runtime site into `dist/`.
 - `.github/workflows/build.yml` runs diagnostics, builds the site, and deploys `dist/` to GitHub Pages for pushes to `main`. Pull requests build but do not deploy.
@@ -67,7 +67,7 @@ Targeting chooses the in-range, living Bloon with the greatest distance traveled
 
 The track is a normalized sequence of points in `src/game.js` (`TRACK`). It is converted into logical canvas coordinates between `pathTop` and `pathBottom`. Cumulative segment lengths let `positionAt(distance)` place Bloons along the path. `distanceFromTrack(x, y)` computes the nearest distance from a candidate tower position to any track segment.
 
-The game is drawn entirely on the 2D Canvas. The SVGs are loaded as `Image` objects and drawn into Canvas. If an SVG fails to load, `drawAsset` uses a simple circle fallback, so missing artwork should not crash the simulation. The SVGs are original project assets and should remain SVG rather than being replaced with generated raster art.
+The game is drawn entirely on the 2D Canvas. The SVGs are loaded as `Image` objects and drawn into Canvas. If an SVG fails to load, `drawAsset` uses a simple circle fallback, so missing artwork should not crash the simulation. The SVGs are original project assets and should remain SVG rather than being replaced with generated raster art. Dart Monkey art is designed from an overhead gameplay view, not a front-facing character portrait. The face is small and offset within the head, with one hand and dart visible at the side; most of the body stays hidden. Upgrade variants should preserve this shared silhouette while changing only their appropriate headband, equipment, or themed details.
 
 ## 7. Important implementation caveats / known limitations
 
