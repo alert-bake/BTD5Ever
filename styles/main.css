@@ -47,4 +47,11 @@ button { color: white; border: 1px solid #ffffff30; border-radius: 11px; font: i
 .game-over-card { width: min(88vw, 360px); padding: 24px; text-align: center; border-radius: 18px; background: #183b22; color: white; box-shadow: 0 12px 40px #0008; }
 .game-over-card h1 { margin: 0 0 8px; }
 .game-over-card button { margin-top: 10px; padding: 12px 20px; background: #e65100; }
-@media (max-width: 360px) { #hud { padding: 8px; } .stat { font-size: 11px; } .tower-button { font-size: 11px; } }
+@media (max-width: 360px) { #hud { padding: 8px; } .stat { font-size: 11px; } .tower-button { font-size: 11px; } }.upgrade-paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.selected-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+.selected-copy { grid-column: 1 / -1; }
+.selected-info .path-upgrade { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; background: #315b83; text-align: left; }
+.selected-info .path-upgrade span { font-size: 11px; }
+.selected-info .path-upgrade small { color: #ffe082; }
+.selected-info .path-upgrade:disabled { opacity: .45; }
+.selected-info > .sell { grid-column: 1 / -1; }
