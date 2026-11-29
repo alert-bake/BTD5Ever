@@ -1,0 +1,106 @@
+# BTD5Ever INFOBASE
+
+This file is the project's durable technical reference. Read it before changing gameplay, file layout, build behavior, or deployment. Update it when behavior or architecture changes. It documents the implementation that exists, not planned features.
+
+## 1. Project identity
+
+BTD5Ever is a small, standalone, browser-based tower-defense prototype inspired by classic balloon-popping tower-defense games. It is a fan project, not an official Ninja Kiwi product. The current game is a mobile-first HTML Canvas game using native browser JavaScript modules, CSS, and original SVG assets. It does not require a framework, bundler, package manager, backend, Nanogram runtime, GRP bridge, telemetry, or external image/audio hosting.
+
+## 2. Runtime and entry points
+
+- `index.html` is the browser entry page. It creates the game shell, canvas, HUD, tower panel, status message, and game-over overlay. It loads `src/main.js` as an ES module.
+- `styles/main.css` styles the full-screen mobile layout, HUD, tower controls, selected-tower panel, messages, and game-over card.
+- `src/main.js` constructs `Game` and `UI`, loads SVG assets, starts the animation loop, converts pointer coordinates into game coordinates, and routes pointer input.
+- `src/game.js` owns game state, track geometry, tower placement, rounds, Bloon movement, targeting, attacks, damage, rewards, and Canvas drawing.
+- `src/towers.js` is the source of truth for tower definitions, tower instance creation, and generic upgrade pricing.
+- `src/bloons.js` is the source of truth for Bloon tier stats and Bloon instance creation.
+- `src/ui.js` creates the tower buttons and updates the HUD, selected-tower controls, speed/GO button, and game-over overlay.
+- `assets/towers/*.svg` contains the Dart Monkey, Bomb Tower, Ice Tower, and castle artwork.
+- `assets/bloons/*.svg` contains the Red, Blue, Green, Yellow, and Pink Bloon artwork.
+- `build.py` validates the project and copies the runtime site into `dist/`.
+- `BTD5Ever-project.zip.b64` is a base64-encoded ZIP snapshot of the original modular game source. It is a bootstrap/source fallback for environments where the unpacked project tree is not present. The archive has a top-level `BTD5Ever/` directory.
+
+## 3. Game initialization and frame loop
+
+`src/main.js` obtains `#game`, creates `new Game()`, attaches the canvas, creates `new UI(game)`, connects `game.onChange` to `ui.refresh()`, and awaits `game.loadAssets()`. It then starts `requestAnimationFrame(frame)`. Each frame clamps elapsed time to 0.05 seconds, calls `game.update(dt)`, calls `game.draw()`, refreshes the UI about every 0.15 seconds, and schedules the next frame.
+
+The canvas uses a logical width of 390 units. `Game.resize()` scales that coordinate system to the viewport width, derives logical height from viewport height, caps device pixel ratio at 2, sizes the backing canvas, and rebuilds the track points. Pointer coordinates are converted from client pixels to logical coordinates using `game.scale`.
+
+## 4. Current game rules and data
+
+Starting state: `$650`, 40 lives, round 0. Best round is stored in `localStorage` under `btd5ever.best`. There is no save system for an in-progress game.
+
+Tower definitions in `src/towers.js`:
+
+| Type key | Display name | Cost | Base range | Fire interval | Base damage |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `dart` | Dart Monkey | 200 | 95 | 0.7 s | 1 |
+| `bomb` | Bomb Tower | 400 | 105 | 1.6 s | 1 |
+| `ice` | Ice Tower | 300 | 75 | 1.7 s | 0 |
+
+Bloon definitions in `src/bloons.js`:
+
+| Tier | Name | Speed | HP | Leak damage | Pop reward |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 0 | Red | 55 | 1 | 1 | 1 |
+| 1 | Blue | 70 | 2 | 2 | 2 |
+| 2 | Green | 85 | 3 | 3 | 3 |
+| 3 | Yellow | 105 | 4 | 4 | 4 |
+| 4 | Pink | 130 | 5 | 5 | 5 |
+
+A round spawns `6 + round * 2` Bloons. The highest possible tier rises every three rounds and is capped at Pink. Each queued Bloon is randomly selected from the current maximum tier or a lower tier. Spawn interval begins at 0.7 seconds and decreases by 0.03 per round, with a 0.22-second minimum. A cleared round grants `$100 + round * 8`, then waits four seconds before the next round automatically starts. The GO button starts the next round immediately when idle; while a round is active it cycles speed 1x, 2x, and 3x.
+
+A popped Bloon awards `$2` per hit, not only on final destruction. A Bloon that reaches the end removes `tier + 1` lives. Game over occurs at zero lives. Tower sale returns 70% of the tower's total recorded spending.
+
+## 5. Tower behavior
+
+Towers can be placed only inside the playable vertical area, at least 30 logical units from the track, and at least 34 units from another tower. Tower selection uses a 25-unit hit radius. The selected tower displays its range circle.
+
+Upgrades are currently one generic linear path, not three distinct paths. Towers start at level 1 and can reach level 3. Upgrade price is `round(baseCost * 0.8 * currentLevel)`. Each upgrade multiplies range by 1.12 and fire interval by 0.82. Non-Ice towers gain damage on the second upgrade only (the current code checks the new level and adds damage when it is not level 2, so the damage increase occurs at level 3). Ice towers do not gain direct damage from this generic upgrade code.
+
+Dart towers fire moving single-target projectiles. At level 3, Dart fires a second projectile at the same target. Bomb towers fire slower moving projectiles that deal area damage to Bloons within 48 units of impact. Ice towers do not create projectiles; they slow every Bloon in range for 1.5 seconds plus 0.5 seconds per tower level. Ice towers above level 1 also deal 1 damage to each Bloon in range when the freeze pulse triggers.
+
+Targeting chooses the in-range, living Bloon with the greatest distance traveled along the track. Projectile speed is 480 logical units/second for Dart and 300 for Bomb, scaled by game speed.
+
+## 6. Track and rendering
+
+The track is a normalized sequence of points in `src/game.js` (`TRACK`). It is converted into logical canvas coordinates between `pathTop` and `pathBottom`. Cumulative segment lengths let `positionAt(distance)` place Bloons along the path. `distanceFromTrack(x, y)` computes the nearest distance from a candidate tower position to any track segment.
+
+The game is drawn entirely on the 2D Canvas. The SVGs are loaded as `Image` objects and drawn into Canvas. If an SVG fails to load, `drawAsset` uses a simple circle fallback, so missing artwork should not crash the simulation. The SVGs are original project assets and should remain SVG rather than being replaced with generated raster art.
+
+## 7. Important implementation caveats / known limitations
+
+- No three-path upgrade system exists yet. The `path: [0, 0, 0]` field is currently unused scaffolding.
+- No child Bloon hierarchy exists. A Blue Bloon does not spawn a Red when popped, and so on.
+- No true projectile pierce exists. Dart projectiles target one Bloon; Bomb's area effect is splash damage, not pierce.
+- There are only three tower types and five Bloon tiers.
+- There are no maps, alternate tracks, abilities, boss Bloons, audio, online features, or mid-game save/load.
+- Tower selection/building is pointer-driven on the canvas plus buttons in the panel. Do not add DOM overlays that block canvas pointer events without checking input behavior.
+- `Game.update()` calls `onChange()` each update. UI refresh is also throttled from the frame loop, so avoid adding expensive DOM reconstruction to every frame.
+- `UI.refresh()` rebuilds the selected-tower panel with `innerHTML`; preserve the IDs and listeners it expects (`#upgrade`, `#sell`).
+- `localStorage` is accessed by `Game` during construction. If making the game run in restricted embedded contexts, guard storage access.
+
+## 8. Build, test, and diagnose
+
+No third-party Python dependencies are required. Use Python 3.10+.
+
+```sh
+python build.py --check
+python build.py
+python -m http.server 8000 --directory dist
+```
+
+Open `http://localhost:8000`. Do not open `index.html` as a `file://` URL because ES module imports are restricted by browsers in that context.
+
+The diagnostic command should fail with a non-zero exit code if the entry page, local HTML assets, relative JS imports, CSS `url(...)` assets, or SVG/XML files are invalid. `--check` must not modify `dist/`. A normal build recreates `dist/` from the source tree and copies only deployable website files, not repository documentation or Python tooling.
+
+## 9. Change protocol for future work
+
+1. Read this file and inspect the actual source before proposing a change.
+2. Keep game rules in `src/game.js`, tower definitions in `src/towers.js`, Bloon stats in `src/bloons.js`, DOM behavior in `src/ui.js`, and boot/input wiring in `src/main.js` unless there is a concrete architectural reason to move them.
+3. Keep asset filenames synchronized with the references in `Game.loadAssets()` and `UI.buildButtons()`.
+4. Add or update diagnostics when introducing a new asset type, module format, or build input.
+5. Run `python build.py --check` and `python build.py` after changes. Inspect the resulting `dist/` tree.
+6. Update this INFOBASE whenever mechanics, file responsibilities, build commands, or known limitations change. Do not document planned mechanics as implemented.
+
+When diagnosing a bug, identify the owning module first, trace the caller and data flow, then make the smallest testable correction. Prefer explicit console/build diagnostics over silent fallback behavior for developer errors. Runtime fallbacks for optional SVG artwork are intentional.
