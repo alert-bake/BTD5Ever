@@ -51,13 +51,13 @@ Tower definitions in `src/towers.js`:
 
 Bloon definitions in `src/bloons.js`:
 
-| Tier | Name | Speed | HP | Leak damage | Pop reward |
+| Tier | Name | Speed | Layer HP | Leak damage |
 | ---: | --- | ---: | ---: | ---: | ---: |
-| 0 | Red | 55 | 1 | 1 | 1 |
-| 1 | Blue | 70 | 2 | 2 | 2 |
-| 2 | Green | 85 | 3 | 3 | 3 |
-| 3 | Yellow | 105 | 4 | 4 | 4 |
-| 4 | Pink | 130 | 5 | 5 | 5 |
+| 0 | Red | 55 | 1 | 1 |
+| 1 | Blue | 70 | 1 | 2 |
+| 2 | Green | 85 | 1 | 3 |
+| 3 | Yellow | 105 | 1 | 4 |
+| 4 | Pink | 130 | 1 | 5 |
 
 A round spawns `6 + round * 2` Bloons. The highest possible tier rises every three rounds and is capped at Pink. Each queued Bloon is randomly selected from the current maximum tier or a lower tier. Spawn interval begins at 0.7 seconds and decreases by 0.03 per round, with a 0.22-second minimum. A cleared round grants `$100 + round * 8`, then waits four seconds before the next round automatically starts. The GO button starts the next round immediately when idle; while a round is active it cycles speed 1x, 2x, and 3x.
 
