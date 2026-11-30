@@ -15,7 +15,7 @@ export class UI {
   buildButtons() {
     for(const [type,def] of Object.entries(TOWERS)){
       const b=document.createElement("button");b.type="button";b.className="tower-button";b.dataset.type=type;
-      b.innerHTML='<img src="assets/towers/'+def.asset+'.svg?v=8" alt=""><span>'+def.shortName+'</span><small>$'+def.cost+'</small>';
+      b.innerHTML='<img src="assets/towers/'+def.asset+'.svg?v=9" alt=""><span>'+def.shortName+'</span><small>$'+def.cost+'</small>';
       b.addEventListener("click",()=>{this.game.placing=type;this.game.selected=null;this.refresh();});
       this.buttons.append(b);
     }
