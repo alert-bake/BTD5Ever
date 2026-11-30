@@ -14,7 +14,7 @@ BTD5Ever is a small, standalone, browser-based tower-defense prototype inspired 
 - `src/renderer/pixi-renderer.js` owns the PixiJS scene graph, SVG texture loading, world rendering, and render interpolation. It does not own game rules.
 - `src/engine/scheduler.js` owns the fixed-step simulation clock and independent render cadence. It uses `setTimeout`, not `requestAnimationFrame` or the PixiJS ticker.
 - `src/game.js` coordinates the live game and delegates track geometry, placement, round planning, and economy rules to focused modules.
-- `src/towers.js` is the source of truth for canonical tower stat defaults, tower definitions, tower instance creation, and generic upgrade pricing.
+- `src/towers.js` is the source of truth for canonical tower stat defaults, tower definitions, tower instance creation, generic upgrade pricing, and declarative upgrade-effect application.
 - `src/world/track.js` owns track layout, resized world points, cumulative distance, position lookup, and nearest-track-distance calculations.
 - `src/systems/placement.js` owns placement constraints and tower hit-testing.
 - `src/systems/rounds.js` generates round plans (queue and spawn interval); random selection is injectable for tests.
@@ -67,7 +67,7 @@ A popped Bloon layer awards `$2`. Blue, Green, Yellow, and Pink each reveal one 
 
 Towers can be placed only inside the playable vertical area, at least 30 logical units from the track, and at least 34 units from another tower. Tower selection uses a 25-unit hit radius. The selected tower displays its range circle.
 
-Dart Monkey has two data-driven upgrade paths with four tiers each. The first two visual tiers are shared between paths: green headband at tier 1 and red headband at tier 2. Top-path tier 3/4 use Spike-O-Pult/Juggernaut artwork; bottom-path tier 3/4 use Triple Darts/Super Monkey Fan Club artwork. Only one path may exceed tier 2. Upgrade entries own their costs, stat effects, and visual assets. Spike-O-Pult/Juggernaut projectiles can hit multiple nearby Bloons; Triple Darts and Super Monkey Fan Club fire at multiple targets per attack. Bomb and Ice retain the generic linear upgrade path. Towers start at level 1 and can reach level 3. Upgrade price is `round(baseCost * 0.8 * currentLevel)`. Each generic upgrade multiplies range by 1.12 and fire interval by 0.82. Non-Ice generic towers gain damage at level 3.
+Dart Monkey currently has two implemented data-driven upgrade paths with four tiers each. Every tower instance stores a four-slot path vector (`0-0-0-0`) so future paths can be added without changing the data shape; slots three and four are reserved and cannot currently be upgraded. The first two visual tiers are shared between paths: green headband at tier 1 and red headband at tier 2. Top-path tier 3/4 use Spike-O-Pult/Juggernaut artwork; bottom-path tier 3/4 use Triple Darts/Super Monkey Fan Club artwork. Only one path may exceed tier 2. Upgrade entries own their costs, stat effects, and visual assets. Spike-O-Pult/Juggernaut projectiles can hit multiple nearby Bloons; Triple Darts and Super Monkey Fan Club fire at multiple targets per attack. Bomb and Ice retain the generic linear upgrade path. Towers start at level 1 and can reach level 3. Upgrade price is `round(baseCost * 0.8 * currentLevel)`. Each generic upgrade multiplies range by 1.12 and fire interval by 0.82. Non-Ice generic towers gain damage at level 3.
 
 Dart towers fire moving projectiles. `projectileCount` controls how many targets receive a projectile per attack. `burstCount` controls how many attacks occur in one burst; subsequent attacks are spaced by `burstInterval`. Bomb towers fire slower moving projectiles that deal area damage to Bloons within 48 units of impact. Ice towers do not create projectiles; they slow every Bloon in range for 1.5 seconds plus 0.5 seconds per tower level. Ice towers above level 1 also deal 1 damage to each Bloon in range when the freeze pulse triggers.
 
@@ -81,7 +81,7 @@ The game is rendered by PixiJS using WebGL. The SVGs are loaded as PixiJS textur
 
 ## 7. Important implementation caveats / known limitations
 
-- Dart Monkey has two data-driven upgrade paths (four tiers each), including the standard 2-tier cross-path restriction. Its upgrade data defines costs, stat effects, and visual assets. Other towers retain the generic linear upgrade.
+- Dart Monkey currently has two implemented data-driven upgrade paths (four tiers each), stored in a four-slot path vector displayed as `0-0-0-0`; slots three and four are reserved. The standard 2-tier cross-path restriction applies to the two implemented paths. Its upgrade data defines costs, stat effects, and visual assets. Other towers retain the generic linear upgrade.
 - The basic child-layer chain is implemented: Blue → Red, Green → Blue, Yellow → Green, Pink → Yellow. A child remains at the same position and retains active slow status.
 - Dart projectile pierce now resolves against multiple distinct Bloons near the impact point, up to the projectile's `pierce` stat. This is impact-area piercing, not continuous swept collision along the projectile's entire flight path.
 - There are only three tower types and five Bloon tiers.
@@ -171,7 +171,7 @@ The `refactor/core-foundation` branch begins an incremental refactor without cha
 - Round queue generation is extracted into `src/systems/rounds.js`.
 - Economy constants and calculations are extracted into `src/systems/economy.js`. Best-round storage is guarded so restricted browser storage cannot prevent game construction.
 - `src/game.js` coordinates these modules and gates simulation updates through the `menu`, `playing`, `paused`, and `gameOver` application states. Combat and projectile collision are delegated to `src/systems/combat.js`.
-- `tests/systems.test.js` uses Node's built-in test runner. Run it with `node --test tests/*.test.js`; it covers track, round, economy, Bloon layers, damage overflow, and projectile pierce.
+- `tests/systems.test.js` uses Node's built-in test runner. Run it with `node --test tests/*.test.js`; it covers track, round, economy, Bloon layers, damage overflow, projectile pierce, four-slot upgrade paths, and declarative upgrade effects.
 
 The branch has progressed beyond the foundation pass: child-layer Bloons, the main menu, pause/resume states, per-tick swept projectile collision, and in-place run restart now have implementation and tests. Continuous physics collision and multi-child special Bloons remain unimplemented.
 
