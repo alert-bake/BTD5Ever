@@ -1,5 +1,5 @@
-import { TOWERS, createTower, upgradeCost, getUpgrade, canUpgrade } from "./towers.js";
-import { BLOONS, createBloon } from "./bloons.js";
+import { TOWERS, createTower, upgradeCost, getUpgrade, canUpgrade } from "./towers.js?v=7";
+import { BLOONS, createBloon } from "./bloons.js?v=7";
 
 const TRACK = [[-.08,.04],[.82,.04],[.82,.26],[.18,.26],[.18,.48],[.82,.48],[.82,.70],[.18,.70],[.18,.94],[1.08,.94]];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -125,7 +125,7 @@ export class Game {
       }
     }
     for(const b of this.bloons) {
-      const speed=BLOONS[b.tier].speed*(b.slow>0?.5:1); b.slow=Math.max(0,b.slow-step); b.distance+=speed*step;
+      const speed=BLOONS[b.tier].speed*(b.slow>0?1-(b.slowAmount??.5):1); b.slow=Math.max(0,b.slow-step); b.distance+=speed*step;
       if(b.distance>=this.trackLength){b.dead=true;this.lives-=b.tier+1;if(this.lives<=0){this.lives=0;this.gameOver=true;}}
       else [b.x,b.y]=this.positionAt(b.distance);
     }
@@ -136,13 +136,14 @@ export class Game {
       const burstReady=inBurst&&t.burstTimer<=0&&target,newBurstReady=!inBurst&&t.cooldown<=0&&target;
       if(!burstReady&&!newBurstReady)continue;
       t.scale=1.25;
-      if(newBurstReady){t.cooldown=1/Math.max(.001,t.attackSpeed)+t.attackCooldown;t.burstRemaining=Math.max(0,t.burstCount-1);}
+      if(newBurstReady)t.burstRemaining=Math.max(0,t.burstCount-1);
       else t.burstRemaining=Math.max(0,t.burstRemaining-1);
+      if(t.burstRemaining===0)t.cooldown=1/Math.max(.001,t.attackSpeed)+t.attackCooldown;
       t.burstTimer=t.burstInterval;
       if(t.type==="ice"){
-        for(const b of this.bloons)if(!b.dead&&Math.hypot(b.x-t.x,b.y-t.y)<=t.range){b.slow=Math.max(b.slow,t.slowDuration);if(t.level>1)this.pop(b,1);}
+        for(const b of this.bloons)if(!b.dead&&Math.hypot(b.x-t.x,b.y-t.y)<=t.range){b.slow=Math.max(b.slow,t.slowDuration);b.slowAmount=Math.max(b.slowAmount??0,t.slowAmount);if(t.level>1)this.pop(b,1);}
       }else if(t.type==="dart"){
-        for(const victim of targets.slice(0,t.projectileCount))this.projectiles.push({x:t.x,y:t.y,prevX:t.x,prevY:t.y,target:victim,lx:victim.x,ly:victim.y,damage:t.damage,bomb:false,pierce:t.pierce,speed:t.projectileSpeed,life:t.projectileLifetime});
+        for(let i=0;i<t.projectileCount;i++){const victim=targets[i%targets.length];this.projectiles.push({x:t.x,y:t.y,prevX:t.x,prevY:t.y,target:victim,lx:victim.x,ly:victim.y,damage:t.damage,bomb:false,pierce:t.pierce,speed:t.projectileSpeed,life:t.projectileLifetime});}
       }else{
         this.projectiles.push({x:t.x,y:t.y,prevX:t.x,prevY:t.y,target,lx:target.x,ly:target.y,damage:t.damage,bomb:true,pierce:t.pierce,speed:t.projectileSpeed,life:t.projectileLifetime,splashRadius:t.splashRadius,splashDamage:t.splashDamage});
       }

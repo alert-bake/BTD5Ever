@@ -1,4 +1,4 @@
-import { TOWERS, upgradeCost, getUpgrade, canUpgrade } from "./towers.js";
+import { TOWERS, upgradeCost, getUpgrade, canUpgrade } from "./towers.js?v=7";
 
 export class UI {
   constructor(game) {

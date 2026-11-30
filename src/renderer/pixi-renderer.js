@@ -1,6 +1,6 @@
 import { Assets, Container, Graphics, Sprite } from "https://cdn.jsdelivr.net/npm/pixi.js@8.23.0/dist/pixi.min.mjs";
-import { BLOONS } from "../bloons.js";
-import { TOWERS, getTowerAsset } from "../towers.js";
+import { BLOONS } from "../bloons.js?v=7";
+import { TOWERS, getTowerAsset } from "../towers.js?v=7";
 
 const ASSETS = [
   ["dart-monkey", "towers/dart-monkey"],
