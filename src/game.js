@@ -1,5 +1,5 @@
 import { TOWERS, createTower, upgradeCost, getUpgrade, canUpgrade, applyUpgradeEffect } from "./towers.js?v=9";
-import { BLOONS, createBloon } from "./bloons.js?v=7";
+import { BLOONS, createBloon } from "./bloons.js?v=8";
 import { Track } from "./world/track.js";
 import { createRoundPlan } from "./systems/rounds.js";
 import {
@@ -7,7 +7,7 @@ import {
   loadBestRound, saveBestRound
 } from "./systems/economy.js";
 import { canPlaceTower, findTowerAt } from "./systems/placement.js";
-import { targetsInRange, applyBloonDamage, resolveProjectileImpact, resolveProjectileSweep } from "./systems/combat.js?v=2";
+import { targetsInRange, applyBloonDamage, resolveProjectileImpact, resolveProjectileSweep } from "./systems/combat.js?v=3";
 
 export class Game {
   constructor() {
