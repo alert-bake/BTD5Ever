@@ -1,4 +1,4 @@
-import { BLOONS, BLOON_DEFINITIONS, createBloon } from "../bloons.js?v=8";
+import { BLOONS, BLOON_DEFINITIONS, createBloon } from "../bloons.js?v=9";
 import { POP_HIT_REWARD } from "./economy.js";
 
 export function targetsInRange(bloons, x, y, range) {
