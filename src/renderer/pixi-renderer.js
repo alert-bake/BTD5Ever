@@ -166,7 +166,7 @@ export class PixiRenderer {
 
     this.syncSprites(
       game.bloons, this.bloonSprites, this.bloonLayer,
-      (bloon) => BLOONS[bloon.tier].name.toLowerCase(),
+      (bloon) => (bloon.name ?? BLOONS[bloon.tier]?.name ?? "Red").toLowerCase(),
       (bloon) => renderedBloonPositions.get(bloon) ?? [bloon.x, bloon.y],
       () => 28
     );
