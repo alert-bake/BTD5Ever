@@ -30,7 +30,20 @@ export const TOWERS={
 export function createTower(type,x,y){
  const def=TOWERS[type];
  return {id:crypto.randomUUID?.()??String(Date.now())+"-"+Math.random(),type,x,y,...TOWER_STAT_DEFAULTS,...def.stats,
-  level:1,cooldown:0,burstRemaining:0,burstTimer:0,scale:1,spent:def.cost,path:[0,0],ability:null};
+  level:1,cooldown:0,burstRemaining:0,burstTimer:0,scale:1,spent:def.cost,path:[0,0,0,0],ability:null};
+}
+export function applyUpgradeEffect(tower,effect){
+ if(!tower||!effect)return false;
+ if(effect.range)tower.range+=effect.range;
+ if(effect.attackSpeedMultiplier)tower.attackSpeed*=effect.attackSpeedMultiplier;
+ if(effect.damage)tower.damage+=effect.damage;
+ if(effect.projectileCount)tower.projectileCount=effect.projectileCount;
+ if(effect.pierce)tower.pierce=effect.pierce;
+ if(effect.ability)tower.ability=effect.ability;
+ for(const stat of ["camoDetection","leadDamage","frozenDamage"]){
+  if(Object.hasOwn(effect,stat))tower[stat]=Boolean(effect[stat]);
+ }
+ return true;
 }
 export function getUpgrade(tower,path){return TOWERS[tower.type]?.paths?.[path-1]?.[tower.path[path-1]]??null;}
 export function canUpgrade(tower,path){
