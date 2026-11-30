@@ -242,3 +242,13 @@ test("pausing clears tower selection and placement mode", () => {
   assert.equal(game.selected, null);
   assert.equal(game.placing, null);
 });
+
+
+test("game over is represented by the application state only", () => {
+  const game = new Game();
+  game.lives = 1;
+  game.leak(createBloon(0, [0, 0]));
+
+  assert.equal(game.state, "gameOver");
+  assert.equal("gameOver" in game, false);
+});
