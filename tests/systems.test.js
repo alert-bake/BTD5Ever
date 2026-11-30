@@ -19,7 +19,7 @@ test("round plans preserve the existing wave size and spawn pacing", () => {
   const plan = createRoundPlan(1, () => 0);
   assert.equal(plan.queue.length, 8);
   assert.ok(plan.queue.every((tier) => tier === 0));
-  assert.equal(plan.spawnGap, 0.67);
+  assert.ok(Math.abs(plan.spawnGap - 0.67) < 1e-9);
 });
 
 test("round plans cap Bloon tiers at Pink", () => {
