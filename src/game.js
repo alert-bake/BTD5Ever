@@ -1,5 +1,5 @@
 import { TOWERS, createTower, upgradeCost, getUpgrade, canUpgrade, applyUpgradeEffect } from "./towers.js?v=9";
-import { BLOONS, createBloon } from "./bloons.js?v=8";
+import { BLOONS, createBloon } from "./bloons.js?v=9";
 import { Track } from "./world/track.js";
 import { createRoundPlan } from "./systems/rounds.js";
 import {
