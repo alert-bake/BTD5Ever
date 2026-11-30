@@ -13,6 +13,18 @@ export function normalizeBloonLayer(layer) {
   if (!match) throw new TypeError(`Invalid BloonLayer: ${layer}`);
   return [{ type: match[1], count: Math.max(0, Number(match[2] ?? 1)) }];
 }
+export function registerBloonDefinition(definition) {
+  if (!definition || typeof definition.name !== "string" || !definition.name.trim()) {
+    throw new TypeError("A Bloon definition needs a non-empty name");
+  }
+  const normalized = {
+    color: "#e53935", speed: 55, hp: 1, children: [],
+    ...definition,
+    children: (definition.children ?? []).map(child => ({ ...child }))
+  };
+  BLOON_DEFINITIONS[normalized.name] = normalized;
+  return normalized;
+}
 export function resolveBloonDefinition(type) {
   if (typeof type === "number") return BLOONS[type] ? { ...BLOONS[type], tier: type } : null;
   if (typeof type === "string") return BLOON_DEFINITIONS[type] ?? null;
