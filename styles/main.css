@@ -56,7 +56,7 @@ button { color: white; border: 1px solid #ffffff30; border-radius: 11px; font: i
 .selected-info .path-upgrade:disabled { opacity: .45; }
 .selected-info > .sell { grid-column: 1 / -1; }
 
-.pause-button { min-width: 38px; min-height: 36px; padding: 4px 8px; background: #455a64; }
+.pause-button { pointer-events: auto; min-width: 38px; min-height: 36px; padding: 4px 8px; background: #455a64; }
 .screen-overlay { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; padding: 20px; background: #07150dcc; }
 .screen-overlay[hidden] { display: none; }
 .screen-card { width: min(88vw, 360px); padding: 28px 22px; border: 1px solid #ffffff35; border-radius: 20px; background: #183b22; color: white; text-align: center; box-shadow: 0 14px 45px #0009; }
