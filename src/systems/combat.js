@@ -71,3 +71,35 @@ export function resolveProjectileImpact(projectile, bloons, applyDamage) {
   for (const bloon of victims) applyDamage(bloon, projectile.damage);
   return victims.length;
 }
+
+
+function segmentCircleHitT(ax, ay, bx, by, cx, cy, radius) {
+  const dx = bx - ax, dy = by - ay;
+  const lengthSquared = dx * dx + dy * dy;
+  const t = lengthSquared === 0 ? 0 : Math.max(0, Math.min(1,
+    ((cx - ax) * dx + (cy - ay) * dy) / lengthSquared
+  ));
+  const px = ax + dx * t, py = ay + dy * t;
+  return Math.hypot(cx - px, cy - py) <= radius ? t : null;
+}
+
+export function resolveProjectileSweep(projectile, bloons, applyDamage) {
+  const ax = projectile.prevX ?? projectile.x;
+  const ay = projectile.prevY ?? projectile.y;
+  const bx = projectile.x, by = projectile.y;
+  const radius = projectile.hitRadius ?? 12;
+  const hits = [];
+
+  for (const bloon of bloons) {
+    if (bloon.dead) continue;
+    const t = segmentCircleHitT(ax, ay, bx, by, bloon.x, bloon.y, radius);
+    if (t !== null) hits.push({ bloon, t });
+  }
+
+  if (!hits.length) return 0;
+  hits.sort((a, b) => a.t - b.t);
+  const first = hits[0];
+  projectile.lx = ax + (bx - ax) * first.t;
+  projectile.ly = ay + (by - ay) * first.t;
+  return resolveProjectileImpact(projectile, bloons, applyDamage);
+}
