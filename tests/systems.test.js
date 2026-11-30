@@ -45,6 +45,7 @@ test("economy rules remain centralized and deterministic", () => {
 
 
 import { BLOONS, createBloon } from "../src/bloons.js";
+import { createTower, canUpgrade, applyUpgradeEffect } from "../src/towers.js";
 import { applyBloonDamage, resolveProjectileImpact } from "../src/systems/combat.js";
 
 test("Bloon definitions form a single-child layer chain", () => {
@@ -175,4 +176,37 @@ test("restart starts a clean run without erasing the saved best round", () => {
   assert.equal(game.nextRoundTimer, 0);
   assert.equal(game.speed, 1);
   assert.equal(game.restart(), false);
+});
+
+
+test("Dart Monkey upgrade paths use four-slot notation", () => {
+  const tower = createTower("dart", 10, 20);
+  assert.deepEqual(tower.path, [0, 0, 0, 0]);
+  assert.equal(canUpgrade(tower, 1), true);
+  assert.equal(canUpgrade(tower, 2), true);
+  assert.equal(canUpgrade(tower, 3), false);
+  assert.equal(canUpgrade(tower, 4), false);
+});
+
+test("upgrade effects apply every declared supported stat", () => {
+  const tower = createTower("dart", 10, 20);
+  const beforeSpeed = tower.attackSpeed;
+  applyUpgradeEffect(tower, {
+    range: 25,
+    attackSpeedMultiplier: 1.5,
+    damage: 2,
+    projectileCount: 3,
+    pierce: 4,
+    camoDetection: true,
+    leadDamage: true,
+    ability: "test-ability"
+  });
+  assert.equal(tower.range, 120);
+  assert.equal(tower.attackSpeed, beforeSpeed * 1.5);
+  assert.equal(tower.damage, 3);
+  assert.equal(tower.projectileCount, 3);
+  assert.equal(tower.pierce, 4);
+  assert.equal(tower.camoDetection, true);
+  assert.equal(tower.leadDamage, true);
+  assert.equal(tower.ability, "test-ability");
 });
