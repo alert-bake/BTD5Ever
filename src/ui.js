@@ -69,12 +69,13 @@ export class UI {
     this.go.disabled = g.state !== "playing";
     this.pauseButton.disabled = !["playing", "paused"].includes(g.state);
     this.pauseButton.textContent = g.state === "paused" ? "▶" : "Ⅱ";
+    this.pauseButton.setAttribute("aria-label", g.state === "paused" ? "Resume game" : "Pause game");
     this.menu.hidden = g.state !== "menu";
     this.pauseScreen.hidden = g.state !== "paused";
     this.over.hidden = g.state !== "gameOver";
     this.buttons.querySelectorAll("button").forEach((button) => {
       const type = button.dataset.type;
-      button.classList.toggle("active", g.placing === type && !g.selected);
+      button.classList.toggle("active", g.placing === type);
       button.disabled = g.state !== "playing" || g.money < TOWERS[type].cost;
     });
 
