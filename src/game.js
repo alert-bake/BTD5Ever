@@ -33,6 +33,7 @@ export class Game {
     this.selected = null;
     this.placing = "dart";
     this.gameOver = false;
+    this.state = "menu";
     this.shake = 0;
     this.floaters = [];
     this.message = "";
@@ -136,6 +137,22 @@ export class Game {
     return true;
   }
 
+  start() {
+    if (this.state !== "menu") return false;
+    this.state = "playing";
+    this.nextRoundTimer = 0;
+    this.onChange();
+    return true;
+  }
+
+  togglePause() {
+    if (this.state === "playing") this.state = "paused";
+    else if (this.state === "paused") this.state = "playing";
+    else return false;
+    this.onChange();
+    return true;
+  }
+
   beginRound() {
     this.round++;
     this.active = true;
@@ -168,11 +185,12 @@ export class Game {
     if (this.lives <= 0) {
       this.lives = 0;
       this.gameOver = true;
+      this.state = "gameOver";
     }
   }
 
   update(dt) {
-    if (this.gameOver) return;
+    if (this.state !== "playing") return;
 
     for (const bloon of this.bloons) {
       bloon.prevX = bloon.x;
