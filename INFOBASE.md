@@ -20,7 +20,8 @@ BTD5Ever is a small, standalone, browser-based tower-defense prototype inspired 
 - `src/systems/rounds.js` generates round plans (queue and spawn interval); random selection is injectable for tests.
 - `src/systems/economy.js` owns pop-hit rewards, round-clear rewards, leak damage, sell refunds, and guarded best-round persistence.
 - `tests/systems.test.js` contains dependency-free Node.js tests for track geometry, round planning, and economy rules.
-- `src/bloons.js` is the source of truth for Bloon tier stats and Bloon instance creation.
+- `src/bloons.js` is the source of truth for Bloon layer definitions and instance creation. Each non-Red layer transforms into exactly one lower-tier child when popped.
+- `src/systems/combat.js` owns target selection, Bloon layer damage, pop rewards, projectile impact, splash, and piercing.
 - `src/ui.js` creates the tower buttons and updates the HUD, selected-tower controls, speed/GO button, and game-over overlay.
 - `assets/towers/*.svg` contains the Dart Monkey upgrade variants, Bomb Tower, Ice Tower, and castle artwork. Dart Monkey sprites use a compact overhead silhouette: oversized round head, side ears, face tucked toward the lower-right edge of the overhead head, with asymmetric tiny features rather than two centered portrait eyes, curled tail, and one visible dart-holding hand. Keep this camera orientation consistent across every upgrade; do not draw front-facing portraits or full upright bodies.
 - `assets/bloons/*.svg` contains the Red, Blue, Green, Yellow, and Pink Bloon artwork.
@@ -60,7 +61,7 @@ Bloon definitions in `src/bloons.js`:
 
 A round spawns `6 + round * 2` Bloons. The highest possible tier rises every three rounds and is capped at Pink. Each queued Bloon is randomly selected from the current maximum tier or a lower tier. Spawn interval begins at 0.7 seconds and decreases by 0.03 per round, with a 0.22-second minimum. A cleared round grants `$100 + round * 8`, then waits four seconds before the next round automatically starts. The GO button starts the next round immediately when idle; while a round is active it cycles speed 1x, 2x, and 3x.
 
-A popped Bloon awards `$2` per hit, not only on final destruction. A Bloon that reaches the end removes `tier + 1` lives. Game over occurs at zero lives. Tower sale returns 70% of the tower's total recorded spending.
+A popped Bloon layer awards `$2`. Blue, Green, Yellow, and Pink each reveal one lower layer when popped; Red is the terminal layer. Damage greater than one can pass through multiple layers in one hit, awarding `$2` per layer removed. A Bloon that reaches the end removes `tier + 1` lives. Game over occurs at zero lives. Tower sale returns 70% of the tower's total recorded spending.
 
 ## 5. Tower behavior
 
@@ -81,13 +82,13 @@ The game is rendered by PixiJS using WebGL. The SVGs are loaded as PixiJS textur
 ## 7. Important implementation caveats / known limitations
 
 - Dart Monkey has two data-driven upgrade paths (four tiers each), including the standard 2-tier cross-path restriction. Its upgrade data defines costs, stat effects, and visual assets. Other towers retain the generic linear upgrade.
-- No child Bloon hierarchy exists. A Blue Bloon does not spawn a Red when popped, and so on.
-- No true projectile pierce exists. Dart projectiles target one Bloon; Bomb's area effect is splash damage, not pierce.
+- The basic child-layer chain is implemented: Blue → Red, Green → Blue, Yellow → Green, Pink → Yellow. A child remains at the same position and retains active slow status.
+- Dart projectile pierce now resolves against multiple distinct Bloons near the impact point, up to the projectile's `pierce` stat. This is impact-area piercing, not continuous swept collision along the projectile's entire flight path.
 - There are only three tower types and five Bloon tiers.
 - There are no maps, alternate tracks, abilities, boss Bloons, audio, online features, or mid-game save/load.
 - Tower selection/building is pointer-driven on the canvas plus buttons in the panel. Do not add DOM overlays that block canvas pointer events without checking input behavior.
 - `Game.update()` does not rebuild the DOM. UI refresh is throttled to about every 0.15 seconds, while direct player actions trigger immediate refreshes.
-- `Game` remains the orchestration facade for now; combat and projectile resolution are still in `src/game.js` and are scheduled for later extraction.
+- `Game` remains the orchestration facade. Target selection, layer damage, and projectile impact resolution are delegated to `src/systems/combat.js`.
 - `UI.refresh()` rebuilds the selected-tower panel with `innerHTML`; preserve the IDs and listeners it expects (`#upgrade`, `#sell`).
 - `localStorage` is accessed by `Game` during construction. If making the game run in restricted embedded contexts, guard storage access.
 
@@ -170,6 +171,13 @@ The `refactor/core-foundation` branch begins an incremental refactor without cha
 - Round queue generation is extracted into `src/systems/rounds.js`.
 - Economy constants and calculations are extracted into `src/systems/economy.js`. Best-round storage is guarded so restricted browser storage cannot prevent game construction.
 - `src/game.js` coordinates these modules. Combat, Bloon layer transitions, projectile collision, and application-level game states have not yet been refactored.
-- `tests/systems.test.js` uses Node's built-in test runner. Run it with `node --test tests/*.test.js`.
+- `tests/systems.test.js` uses Node's built-in test runner. Run it with `node --test tests/*.test.js`; it covers track, round, economy, Bloon layers, damage overflow, and projectile pierce.
 
 This branch is intentionally a foundation pass. Do not describe child Bloons, a main menu, pause states, or true projectile pierce as implemented until their respective systems and tests exist.
+
+
+## 13. Bloon layers and combat extraction
+
+The five basic Bloon tiers use one hit point per layer. Their child chain is Red → none, Blue → Red, Green → Blue, Yellow → Green, and Pink → Yellow. Popping a non-Red layer changes the existing Bloon entity to its child tier at the same track distance and position; it does not create a second simultaneous entity. Existing slow state is retained through the transition.
+
+`src/systems/combat.js` owns furthest-along target selection, damage application, pop-hit rewards, and projectile impact resolution. Damage can overflow through multiple layers in one hit. Dart projectile pierce currently selects up to `pierce` distinct Bloons around the impact point, ordered furthest-along first. Bomb splash remains a separate area-damage behavior. Continuous swept projectile collision, multi-child special Bloons, and special Bloon properties remain future work.

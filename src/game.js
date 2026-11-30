@@ -7,8 +7,7 @@ import {
   loadBestRound, saveBestRound
 } from "./systems/economy.js";
 import { canPlaceTower, findTowerAt } from "./systems/placement.js";
-
-const clamp = (value, minimum, maximum) => Math.max(minimum, Math.min(maximum, value));
+import { targetsInRange, applyBloonDamage, resolveProjectileImpact } from "./systems/combat.js?v=1";
 
 export class Game {
   constructor() {
@@ -147,10 +146,7 @@ export class Game {
   }
 
   pop(bloon, damage) {
-    if (bloon.dead) return;
-    bloon.hp -= damage;
-    this.money += POP_HIT_REWARD;
-    if (bloon.hp <= 0) bloon.dead = true;
+    return applyBloonDamage(this, bloon, damage);
   }
 
   finishRound() {
@@ -219,10 +215,7 @@ export class Game {
       tower.scale += (1 - tower.scale) * Math.min(1, step * 10);
       tower.burstTimer -= step;
 
-      const targets = this.bloons
-        .filter((bloon) => !bloon.dead &&
-          Math.hypot(bloon.x - tower.x, bloon.y - tower.y) <= tower.range)
-        .sort((a, b) => b.distance - a.distance);
+      const targets = targetsInRange(this.bloons, tower.x, tower.y, tower.range);
 
       const target = targets[0];
       const inBurst = tower.burstRemaining > 0;
@@ -244,7 +237,7 @@ export class Game {
           if (!bloon.dead && Math.hypot(bloon.x - tower.x, bloon.y - tower.y) <= tower.range) {
             bloon.slow = Math.max(bloon.slow, tower.slowDuration);
             bloon.slowAmount = Math.max(bloon.slowAmount ?? 0, tower.slowAmount);
-            if (tower.level > 1) this.pop(bloon, 1);
+            if (tower.level > 1) applyBloonDamage(this, bloon, 1);
           }
         }
       } else if (tower.type === "dart") {
@@ -287,25 +280,9 @@ export class Game {
 
       if (distance <= velocity + 6) {
         projectile.done = true;
-        if (projectile.bomb) {
-          for (const bloon of this.bloons) {
-            if (Math.hypot(bloon.x - projectile.lx, bloon.y - projectile.ly) <
-                (projectile.splashRadius ?? 48)) {
-              this.pop(bloon, projectile.splashDamage ?? projectile.damage);
-            }
-          }
-        } else {
-          const victims = this.bloons
-            .filter((bloon) => !bloon.dead &&
-              Math.hypot(bloon.x - projectile.lx, bloon.y - projectile.ly) < 30)
-            .sort((a, b) => b.distance - a.distance)
-            .slice(0, projectile.pierce);
-
-          if (!victims.length && projectile.target && !projectile.target.dead) {
-            victims.push(projectile.target);
-          }
-          for (const bloon of victims) this.pop(bloon, projectile.damage);
-        }
+        resolveProjectileImpact(projectile, this.bloons, (bloon, damage) =>
+          applyBloonDamage(this, bloon, damage)
+        );
       } else if (distance > 0) {
         projectile.x += dx / distance * velocity;
         projectile.y += dy / distance * velocity;

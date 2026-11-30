@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { Track } from "../src/world/track.js";
 import { createRoundPlan } from "../src/systems/rounds.js";
 import {
-  getRoundClearReward, getSellRefund, getLeakDamage,
+  POP_HIT_REWARD, getRoundClearReward, getSellRefund, getLeakDamage,
   loadBestRound, saveBestRound
 } from "../src/systems/economy.js";
 
@@ -41,4 +41,67 @@ test("economy rules remain centralized and deterministic", () => {
   assert.equal(loadBestRound(storage), 0);
   saveBestRound(12, storage);
   assert.equal(loadBestRound(storage), 12);
+});
+
+
+import { BLOONS, createBloon } from "../src/bloons.js";
+import { applyBloonDamage, resolveProjectileImpact } from "../src/systems/combat.js";
+
+test("Bloon definitions form a single-child layer chain", () => {
+  assert.deepEqual(BLOONS.map((bloon) => bloon.childTier), [null, 0, 1, 2, 3]);
+  assert.ok(BLOONS.every((bloon) => bloon.hp === 1));
+});
+
+test("popping a layer transforms the same Bloon into its child", () => {
+  const bloon = createBloon(4, [10, 20]);
+  const result = applyBloonDamage({ money: 0 }, bloon, 1);
+
+  assert.equal(result.layersPopped, 1);
+  assert.equal(result.remainingTier, 3);
+  assert.equal(bloon.tier, 3);
+  assert.equal(bloon.dead, false);
+  assert.deepEqual([bloon.x, bloon.y], [10, 20]);
+});
+
+test("damage overflow can pop multiple layers in one hit", () => {
+  const game = { money: 0 };
+  const bloon = createBloon(4, [0, 0]);
+  const result = applyBloonDamage(game, bloon, 3);
+
+  assert.equal(result.layersPopped, 3);
+  assert.equal(bloon.tier, 1);
+  assert.equal(bloon.dead, false);
+  assert.equal(game.money, POP_HIT_REWARD * 3);
+});
+
+test("enough damage destroys every layer and awards once per layer", () => {
+  const game = { money: 0 };
+  const bloon = createBloon(4, [0, 0]);
+  const result = applyBloonDamage(game, bloon, 5);
+
+  assert.equal(result.layersPopped, 5);
+  assert.equal(result.destroyed, true);
+  assert.equal(bloon.dead, true);
+  assert.equal(game.money, 10);
+});
+
+test("dart projectile pierce affects distinct Bloons in furthest-first order", () => {
+  const first = createBloon(0, [0, 0]);
+  const second = createBloon(0, [5, 0]);
+  const third = createBloon(0, [8, 0]);
+  first.distance = 10;
+  second.distance = 30;
+  third.distance = 20;
+  const hitOrder = [];
+
+  const hits = resolveProjectileImpact({
+    bomb: false, lx: 0, ly: 0, target: first, damage: 1, pierce: 2
+  }, [first, second, third], (bloon) => {
+    hitOrder.push(bloon);
+    bloon.dead = true;
+  });
+
+  assert.equal(hits, 2);
+  assert.deepEqual(hitOrder, [second, third]);
+  assert.equal(first.dead, false);
 });
