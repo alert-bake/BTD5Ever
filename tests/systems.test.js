@@ -148,3 +148,31 @@ test("application state transitions gate simulation updates", () => {
   assert.equal(game.state, "playing");
   assert.equal(game.start(), false);
 });
+
+
+test("restart starts a clean run without erasing the saved best round", () => {
+  const game = new Game();
+  game.best = 17;
+  game.money = 12;
+  game.lives = 0;
+  game.round = 9;
+  game.towers.push({ type: "dart" });
+  game.bloons.push({ tier: 4 });
+  game.projectiles.push({ damage: 99 });
+  game.state = "gameOver";
+  game.gameOver = true;
+
+  assert.equal(game.restart(), true);
+  assert.equal(game.state, "playing");
+  assert.equal(game.gameOver, false);
+  assert.equal(game.money, 650);
+  assert.equal(game.lives, 40);
+  assert.equal(game.round, 0);
+  assert.equal(game.best, 17);
+  assert.equal(game.towers.length, 0);
+  assert.equal(game.bloons.length, 0);
+  assert.equal(game.projectiles.length, 0);
+  assert.equal(game.nextRoundTimer, 0);
+  assert.equal(game.speed, 1);
+  assert.equal(game.restart(), false);
+});
