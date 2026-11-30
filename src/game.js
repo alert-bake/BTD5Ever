@@ -153,6 +153,34 @@ export class Game {
     return true;
   }
 
+  restart() {
+    if (this.state !== "gameOver") return false;
+
+    this.money = 650;
+    this.lives = 40;
+    this.round = 0;
+    this.bloons = [];
+    this.towers = [];
+    this.projectiles = [];
+    this.particles = [];
+    this.active = false;
+    this.queue = [];
+    this.spawnTimer = 0;
+    this.spawnGap = 0.7;
+    this.nextRoundTimer = 0;
+    this.speed = 1;
+    this.selected = null;
+    this.placing = "dart";
+    this.gameOver = false;
+    this.state = "playing";
+    this.shake = 0;
+    this.floaters = [];
+    this.message = "";
+    this.pointer = null;
+    this.onChange();
+    return true;
+  }
+
   beginRound() {
     this.round++;
     this.active = true;
@@ -226,6 +254,13 @@ export class Game {
       } else {
         [bloon.x, bloon.y] = this.positionAt(bloon.distance);
       }
+    }
+
+    // A leak can end the run during this tick. Do not let towers or projectiles
+    // continue acting after the terminal state has been reached.
+    if (this.state !== "playing") {
+      this.bloons = this.bloons.filter((bloon) => !bloon.dead);
+      return;
     }
 
     for (const tower of this.towers) {
