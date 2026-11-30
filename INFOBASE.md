@@ -181,3 +181,10 @@ This branch is intentionally a foundation pass. Do not describe child Bloons, a 
 The five basic Bloon tiers use one hit point per layer. Their child chain is Red → none, Blue → Red, Green → Blue, Yellow → Green, and Pink → Yellow. Popping a non-Red layer changes the existing Bloon entity to its child tier at the same track distance and position; it does not create a second simultaneous entity. Existing slow state is retained through the transition.
 
 `src/systems/combat.js` owns furthest-along target selection, damage application, pop-hit rewards, and projectile impact resolution. Damage can overflow through multiple layers in one hit. Dart projectile pierce currently selects up to `pierce` distinct Bloons around the impact point, ordered furthest-along first. Bomb splash remains a separate area-damage behavior. Continuous swept projectile collision, multi-child special Bloons, and special Bloon properties remain future work.
+
+
+## 14. Application states, menu, and projectile sweeps
+
+The application has four explicit states: `menu`, `playing`, `paused`, and `gameOver`. The initial state is the main menu; Play starts the simulation, the pause control freezes simulation updates, Resume returns to play, and game over is a terminal overlay until the user restarts. The fixed-step scheduler may continue rendering while paused, but `Game.update()` does not advance gameplay.
+
+Projectile collision checks the segment traveled during the current simulation tick against living Bloons, preventing fast projectiles from skipping over targets between ticks. The first collision along the segment becomes the impact point; existing pierce and Bomb splash resolution then run from that point. This is a per-tick swept segment test, not continuous physics across curved Bloon movement.
