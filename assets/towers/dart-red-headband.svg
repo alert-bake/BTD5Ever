@@ -20,7 +20,7 @@
   <ellipse cx="108" cy="91" rx="6" ry="8" fill="#33251f"/>
   <ellipse cx="148" cy="91" rx="6" ry="8" fill="#33251f"/>
   <!-- Headband -->
-  <path d="M65 104 Q128 137 191 104" fill="none" stroke="#245c32" stroke-width="30" stroke-linecap="round"/>
+  <path d="M65 104 Q128 137 191 104" fill="none" stroke="#7f2929" stroke-width="30" stroke-linecap="round"/>
   <path d="M65 102 Q128 135 191 102" fill="none" stroke="#d9473d" stroke-width="24" stroke-linecap="round"/>
   <path d="M65 102 Q128 135 191 102" fill="none" stroke="#ff8a80" stroke-width="2.5" opacity=".65"/>
   <g transform="translate(28 -85)">
