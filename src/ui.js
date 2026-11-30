@@ -128,6 +128,6 @@ export class UI {
       });
     }
     this.message.textContent = g.message;
-    if (g.gameOver) this.overDetail.textContent = "Reached round " + g.round + ". Best: " + g.best + ".";
+    if (g.state === "gameOver") this.overDetail.textContent = "Reached round " + g.round + ". Best: " + g.best + ".";
   }
 }
