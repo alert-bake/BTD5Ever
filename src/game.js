@@ -52,7 +52,6 @@ export class Game {
     this.pathTop = this.trackGeometry.top;
     this.pathBottom = this.trackGeometry.bottom;
     this.track = this.trackGeometry.points;
-    this.cumulative = this.trackGeometry.cumulative;
     this.trackLength = this.trackGeometry.length;
   }
 
@@ -161,7 +160,6 @@ export class Game {
     this.bloons = [];
     this.towers = [];
     this.projectiles = [];
-    this.particles = [];
     this.active = false;
     this.queue = [];
     this.spawnTimer = 0;
