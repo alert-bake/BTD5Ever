@@ -105,3 +105,28 @@ test("dart projectile pierce affects distinct Bloons in furthest-first order", (
   assert.deepEqual(hitOrder, [second, third]);
   assert.equal(first.dead, false);
 });
+
+
+import { resolveProjectileSweep } from "../src/systems/combat.js";
+
+test("projectile sweep detects Bloons crossed between simulation ticks", () => {
+  const bloon = createBloon(0, [50, 0]);
+  const projectile = {
+    prevX: 0, prevY: 0, x: 100, y: 0,
+    lx: 100, ly: 0, damage: 1, pierce: 1, bomb: false, hitRadius: 12
+  };
+  const hits = resolveProjectileSweep(projectile, [bloon], (target) => { target.dead = true; });
+  assert.equal(hits, 1);
+  assert.equal(bloon.dead, true);
+  assert.ok(projectile.lx < 50);
+});
+
+test("projectile sweep ignores Bloons outside its travel segment", () => {
+  const bloon = createBloon(0, [50, 30]);
+  const hits = resolveProjectileSweep({
+    prevX: 0, prevY: 0, x: 100, y: 0,
+    lx: 100, ly: 0, damage: 1, pierce: 1, bomb: false, hitRadius: 12
+  }, [bloon], (target) => { target.dead = true; });
+  assert.equal(hits, 0);
+  assert.equal(bloon.dead, false);
+});
