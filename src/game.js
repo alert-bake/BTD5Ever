@@ -21,7 +21,6 @@ export class Game {
     this.bloons = [];
     this.towers = [];
     this.projectiles = [];
-    this.particles = [];
 
     this.active = false;
     this.queue = [];
@@ -32,16 +31,12 @@ export class Game {
 
     this.selected = null;
     this.placing = null;
-    this.gameOver = false;
     this.state = "menu";
-    this.shake = 0;
-    this.floaters = [];
     this.message = "";
     this.pointer = null;
 
     this.trackGeometry = new Track();
     this.track = this.trackGeometry.points;
-    this.cumulative = this.trackGeometry.cumulative;
     this.trackLength = this.trackGeometry.length;
     this.pathTop = 105;
     this.pathBottom = 614;
@@ -63,10 +58,6 @@ export class Game {
 
   positionAt(distance) {
     return this.trackGeometry.positionAt(distance);
-  }
-
-  distanceFromTrack(x, y) {
-    return this.trackGeometry.distanceFrom(x, y);
   }
 
   canPlace(x, y) {
@@ -179,10 +170,7 @@ export class Game {
     this.speed = 1;
     this.selected = null;
     this.placing = null;
-    this.gameOver = false;
     this.state = "playing";
-    this.shake = 0;
-    this.floaters = [];
     this.message = "";
     this.pointer = null;
     this.onChange();
@@ -196,10 +184,6 @@ export class Game {
     this.queue = plan.queue;
     this.spawnGap = plan.spawnGap;
     this.spawnTimer = 0;
-  }
-
-  pop(bloon, damage) {
-    return applyBloonDamage(this, bloon, damage);
   }
 
   finishRound() {
@@ -220,7 +204,6 @@ export class Game {
     this.lives -= getLeakDamage(bloon.tier);
     if (this.lives <= 0) {
       this.lives = 0;
-      this.gameOver = true;
       this.state = "gameOver";
     }
   }
