@@ -1,4 +1,4 @@
-import { TOWERS, upgradeCost, getUpgrade, canUpgrade } from "./towers.js?v=8";
+import { TOWERS, upgradeCost, getUpgrade, canUpgrade } from "./towers.js?v=9";
 
 export class UI {
   constructor(game) {
@@ -94,7 +94,7 @@ export class UI {
             (next ? "$" + cost : "MAX") + "</small></button>";
         }).join("");
         this.info.innerHTML = '<div class="selected-copy"><strong>Dart Monkey · ' +
-          tower.path[0] + "-" + tower.path[1] + '</strong>Range ' +
+          tower.path.join("-") + '</strong>Range ' +
           Math.round(tower.range) + " · Damage " + tower.damage + " · Burst " +
           tower.burstCount + "×" + tower.projectileCount + '</div><div class="upgrade-paths">' +
           paths + '</div><button class="sell" id="sell">Sell $' +
