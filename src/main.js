@@ -1,6 +1,6 @@
 import { Application } from "https://cdn.jsdelivr.net/npm/pixi.js@8.23.0/dist/pixi.min.mjs";
-import { Game } from "./game.js?v=11";
-import { UI } from "./ui.js?v=9";
+import { Game } from "./game.js?v=12";
+import { UI } from "./ui.js?v=10";
 import { PixiRenderer } from "./renderer/pixi-renderer.js?v=9";
 import { GameScheduler, GAME_TIMING } from "./engine/scheduler.js?v=7";
 
@@ -51,23 +51,29 @@ app.canvas.addEventListener("pointerdown", (event) => {
 
   const tower = [...game.towers].reverse().find((item) => Math.hypot(item.x - x, item.y - y) < 25);
   if (tower) {
-    game.selected = tower;
-    game.onChange();
+    game.selectAt(x, y);
     return;
   }
 
-  if (game.selected) {
-    game.selected = null;
-    game.onChange();
+  if (game.placing) {
+    if (!game.place(game.placing, x, y)) {
+      if (game.money < ({ dart: 200, bomb: 400, ice: 300 }[game.placing])) {
+        ui.message.textContent = "Not enough cash";
+      } else {
+        ui.message.textContent = "Can't place a tower there";
+      }
+    }
+    return;
   }
 
-  if (game.placing && !game.place(game.placing, x, y)) {
-    if (game.money < ({ dart: 200, bomb: 400, ice: 300 }[game.placing])) {
-      ui.message.textContent = "Not enough cash";
-    } else {
-      ui.message.textContent = "Can't place a tower there";
-    }
-  }
+  game.clearSelection();
+});
+
+window.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || event.repeat) return;
+  const target = event.target;
+  if (target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))) return;
+  if (game.togglePause()) event.preventDefault();
 });
 
 window.addEventListener("resize", () => renderer.resize());
