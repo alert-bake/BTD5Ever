@@ -31,7 +31,7 @@ export class Game {
     this.speed = 1;
 
     this.selected = null;
-    this.placing = "dart";
+    this.placing = null;
     this.gameOver = false;
     this.state = "menu";
     this.shake = 0;
@@ -80,13 +80,25 @@ export class Game {
     this.money -= definition.cost;
     this.towers.push(createTower(type, x, y));
     this.selected = this.towers.at(-1);
+    this.placing = null;
     this.onChange();
     return true;
   }
 
   selectAt(x, y) {
-    this.selected = findTowerAt(this.towers, x, y);
+    const tower = findTowerAt(this.towers, x, y);
+    this.selected = tower === this.selected ? null : tower;
+    this.placing = null;
     this.onChange();
+    return this.selected;
+  }
+
+  clearSelection() {
+    const changed = this.selected !== null || this.placing !== null;
+    this.selected = null;
+    this.placing = null;
+    if (changed) this.onChange();
+    return changed;
   }
 
   upgrade(tower = this.selected, path = 0) {
@@ -143,6 +155,8 @@ export class Game {
     if (this.state === "playing") this.state = "paused";
     else if (this.state === "paused") this.state = "playing";
     else return false;
+    this.selected = null;
+    this.placing = null;
     this.onChange();
     return true;
   }
@@ -164,7 +178,7 @@ export class Game {
     this.nextRoundTimer = 0;
     this.speed = 1;
     this.selected = null;
-    this.placing = "dart";
+    this.placing = null;
     this.gameOver = false;
     this.state = "playing";
     this.shake = 0;
