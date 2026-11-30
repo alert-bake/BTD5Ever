@@ -7,7 +7,7 @@ import {
   loadBestRound, saveBestRound
 } from "./systems/economy.js";
 import { canPlaceTower, findTowerAt } from "./systems/placement.js";
-import { targetsInRange, applyBloonDamage, resolveProjectileImpact } from "./systems/combat.js?v=1";
+import { targetsInRange, applyBloonDamage, resolveProjectileImpact, resolveProjectileSweep } from "./systems/combat.js?v=2";
 
 export class Game {
   constructor() {
@@ -304,6 +304,9 @@ export class Game {
       } else if (distance > 0) {
         projectile.x += dx / distance * velocity;
         projectile.y += dy / distance * velocity;
+        if (resolveProjectileSweep(projectile, this.bloons, (bloon, damage) =>
+          applyBloonDamage(this, bloon, damage)
+        ) > 0) projectile.done = true;
       }
     }
 
