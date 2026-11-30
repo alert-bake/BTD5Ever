@@ -1,4 +1,4 @@
-import { TOWERS, createTower, upgradeCost, getUpgrade, canUpgrade } from "./towers.js?v=8";
+import { TOWERS, createTower, upgradeCost, getUpgrade, canUpgrade, applyUpgradeEffect } from "./towers.js?v=9";
 import { BLOONS, createBloon } from "./bloons.js?v=7";
 import { Track } from "./world/track.js";
 import { createRoundPlan } from "./systems/rounds.js";
@@ -102,14 +102,8 @@ export class Game {
       tower.spent += cost;
       tower.path[path - 1]++;
 
-      const effect = upgrade.effect;
-      if (effect.range) tower.range += effect.range;
-      if (effect.attackSpeedMultiplier) tower.attackSpeed *= effect.attackSpeedMultiplier;
-      if (effect.damage) tower.damage += effect.damage;
-      if (effect.projectileCount) tower.projectileCount = effect.projectileCount;
-      if (effect.pierce) tower.pierce = effect.pierce;
-      if (effect.ability) tower.ability = effect.ability;
-      tower.level = tower.path[0] + tower.path[1];
+      applyUpgradeEffect(tower, upgrade.effect);
+      tower.level = tower.path[0] + tower.path[1] + tower.path[2] + tower.path[3];
     } else {
       if (tower.level >= 3) return false;
       const cost = upgradeCost(tower);
