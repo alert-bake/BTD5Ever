@@ -302,3 +302,25 @@ test("legacy layer overflow still pops multiple tiers", () => {
   assert.equal(result.layersPopped, 3);
   assert.equal(bloon.tier, 1);
 });
+
+
+import { registerBloonDefinition } from "../src/bloons.js";
+
+test("registered custom Bloons support self-referencing BloonLayer", () => {
+  registerBloonDefinition({ name: "RecursiveTest", children: [{ type: "RecursiveTest", count: 1 }] });
+  const game = { money: 0, bloons: [] };
+  const bloon = createBloon("RecursiveTest", [0, 0], { Health: 1 });
+  const result = applyBloonDamage(game, bloon, 1);
+  assert.equal(result.destroyed, false);
+  assert.equal(bloon.type, "RecursiveTest");
+  assert.equal(game.bloons.length, 0);
+});
+
+test("registered custom Bloons can be used as multi-child results", () => {
+  registerBloonDefinition({ name: "ChildTest", children: [] });
+  const game = { money: 0, bloons: [] };
+  const bloon = createBloon("Red", [0, 0], { Health: 1, BloonLayer: "ChildTest:3" });
+  applyBloonDamage(game, bloon, 1);
+  assert.equal(game.bloons.length, 3);
+  assert.ok(game.bloons.every(child => child.type === "ChildTest"));
+});
