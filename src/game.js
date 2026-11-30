@@ -1,4 +1,4 @@
-import { TOWERS, createTower, upgradeCost, getUpgrade, canUpgrade } from "./towers.js?v=7";
+import { TOWERS, createTower, upgradeCost, getUpgrade, canUpgrade } from "./towers.js?v=8";
 import { BLOONS, createBloon } from "./bloons.js?v=7";
 
 const TRACK = [[-.08,.04],[.82,.04],[.82,.26],[.18,.26],[.18,.48],[.82,.48],[.82,.70],[.18,.70],[.18,.94],[1.08,.94]];
