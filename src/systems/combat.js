@@ -11,6 +11,7 @@ export function applyBloonDamage(game, bloon, damage, damageType = null) {
   if (!bloon || bloon.dead || damage <= 0) return { layersPopped: 0, destroyed: Boolean(bloon?.dead), pierceCost: 0 };
   let remaining = damage, layersPopped = 0;
   const pierceCost = bloon.shielded && (bloon.shieldHealth ?? 0) > 0 ? 3 : 1;
+
   if (remaining > 0 && bloon.shielded && (bloon.shieldHealth ?? 0) > 0) {
     const absorbed = Math.min(remaining, bloon.shieldHealth);
     bloon.shieldHealth -= absorbed; remaining -= absorbed;
@@ -23,8 +24,11 @@ export function applyBloonDamage(game, bloon, damage, damageType = null) {
       const applied = Math.min(bloon.reinforcedHealth, remaining * mult);
       bloon.reinforcedHealth -= applied; remaining = Math.max(0, remaining - applied / mult);
     }
+    if (bloon.reinforcedHealth <= 0) bloon.reinforcedHealth = 0;
   }
+
   const hasHealth = Number.isFinite(bloon.health), hasShell = Number.isFinite(bloon.shell);
+  const spawned = [];
   if (remaining > 0 && (hasHealth || hasShell)) {
     if (damageType && (bloon.immunities ?? []).includes(damageType)) remaining = 0;
     else {
@@ -33,32 +37,44 @@ export function applyBloonDamage(game, bloon, damage, damageType = null) {
       const applied = Math.min(bloon[key], remaining * mult);
       bloon[key] -= applied; remaining = Math.max(0, remaining - applied / mult);
     }
-    if (hasHealth && bloon.health <= 0) { bloon.health = 0; layersPopped = 1; }
-    else if (!hasHealth && hasShell && bloon.shell <= 0) { bloon.shell = 0; layersPopped = 1; }
+    if ((hasHealth && bloon.health <= 0) || (!hasHealth && hasShell && bloon.shell <= 0)) {
+      if (hasHealth) bloon.health = 0;
+      else bloon.shell = 0;
+      layersPopped = 1;
+    }
   } else if (remaining > 0) {
-    const hp = Math.max(1, bloon.hp);
-    if (remaining < hp) { bloon.hp -= remaining; remaining = 0; }
-    else { remaining -= hp; layersPopped = 1; }
-  }
-  const spawned = [];
-  if (layersPopped) {
-    const children = bloon.children ?? [];
-    const total = children.reduce((sum, child) => sum + Math.max(0, Math.floor(child.count ?? 1)), 0);
-    if (total === 1) {
-      const child = children.find(item => item.count > 0);
-      const definition = BLOONS.find(item => item.name === child.type);
-      if (definition) {
-        const next = createBloon(child.type, [bloon.x,bloon.y], { distance:bloon.distance, slow:bloon.slow, slowAmount:bloon.slowAmount });
+    // Preserve the classic one-HP layer chain and carry overflow through it.
+    while (remaining > 0 && !bloon.dead) {
+      const hp = Math.max(1, bloon.hp);
+      if (remaining < hp) { bloon.hp -= remaining; remaining = 0; break; }
+      remaining -= hp; layersPopped++;
+      const children = bloon.children ?? [];
+      const childCount = children.reduce((sum, child) => sum + Math.max(0, Math.floor(child.count ?? 1)), 0);
+      if (childCount === 1) {
+        const child = children.find(item => item.count > 0);
+        const next = createBloon(child.type, [bloon.x,bloon.y], {
+          distance:bloon.distance, slow:bloon.slow, slowAmount:bloon.slowAmount
+        });
         Object.assign(bloon,next); bloon.prevX=bloon.x; bloon.prevY=bloon.y;
-      } else bloon.dead = true;
-    } else {
-      bloon.dead = true;
-      for (const child of children) for (let i=0;i<Math.max(0,Math.floor(child.count ?? 1));i++) {
-        spawned.push(createBloon(child.type,[bloon.x,bloon.y],{distance:bloon.distance,slow:bloon.slow,slowAmount:bloon.slowAmount}));
+      } else {
+        bloon.dead = true;
+        for (const child of children) for (let i=0;i<Math.max(0,Math.floor(child.count ?? 1));i++) {
+          spawned.push(createBloon(child.type,[bloon.x,bloon.y],{distance:bloon.distance,slow:bloon.slow,slowAmount:bloon.slowAmount}));
+        }
       }
     }
-    game.money += POP_HIT_REWARD * layersPopped;
   }
+
+  // Explicit Health/Shell pools trigger their configured pop result at zero.
+  if (layersPopped && (hasHealth || hasShell)) {
+    const children = bloon.children ?? [];
+    const childCount = children.reduce((sum, child) => sum + Math.max(0, Math.floor(child.count ?? 1)), 0);
+    bloon.dead = true;
+    for (const child of children) for (let i=0;i<Math.max(0,Math.floor(child.count ?? 1));i++) {
+      spawned.push(createBloon(child.type,[bloon.x,bloon.y],{distance:bloon.distance,slow:bloon.slow,slowAmount:bloon.slowAmount}));
+    }
+  }
+  if (layersPopped) game.money += POP_HIT_REWARD * layersPopped;
   if (spawned.length && Array.isArray(game.bloons)) game.bloons.push(...spawned);
   return { layersPopped, destroyed: bloon.dead, remainingTier: bloon.dead ? null : bloon.tier, pierceCost, spawned };
 }
