@@ -13,8 +13,13 @@ BTD5Ever is a small, standalone, browser-based tower-defense prototype inspired 
 - `src/main.js` initializes PixiJS, constructs `Game`, `PixiRenderer`, and `UI`, loads SVG textures, starts the scheduler, converts pointer coordinates into game coordinates, and routes pointer input.
 - `src/renderer/pixi-renderer.js` owns the PixiJS scene graph, SVG texture loading, world rendering, and render interpolation. It does not own game rules.
 - `src/engine/scheduler.js` owns the fixed-step simulation clock and independent render cadence. It uses `setTimeout`, not `requestAnimationFrame` or the PixiJS ticker.
-- `src/game.js` owns game state, track geometry, tower placement, rounds, Bloon movement, targeting, attacks, damage, and rewards.
+- `src/game.js` coordinates the live game and delegates track geometry, placement, round planning, and economy rules to focused modules.
 - `src/towers.js` is the source of truth for canonical tower stat defaults, tower definitions, tower instance creation, and generic upgrade pricing.
+- `src/world/track.js` owns track layout, resized world points, cumulative distance, position lookup, and nearest-track-distance calculations.
+- `src/systems/placement.js` owns placement constraints and tower hit-testing.
+- `src/systems/rounds.js` generates round plans (queue and spawn interval); random selection is injectable for tests.
+- `src/systems/economy.js` owns pop-hit rewards, round-clear rewards, leak damage, sell refunds, and guarded best-round persistence.
+- `tests/systems.test.js` contains dependency-free Node.js tests for track geometry, round planning, and economy rules.
 - `src/bloons.js` is the source of truth for Bloon tier stats and Bloon instance creation.
 - `src/ui.js` creates the tower buttons and updates the HUD, selected-tower controls, speed/GO button, and game-over overlay.
 - `assets/towers/*.svg` contains the Dart Monkey upgrade variants, Bomb Tower, Ice Tower, and castle artwork. Dart Monkey sprites use a compact overhead silhouette: oversized round head, side ears, face tucked toward the lower-right edge of the overhead head, with asymmetric tiny features rather than two centered portrait eyes, curled tail, and one visible dart-holding hand. Keep this camera orientation consistent across every upgrade; do not draw front-facing portraits or full upright bodies.
@@ -69,7 +74,7 @@ Targeting chooses the in-range, living Bloon with the greatest distance traveled
 
 ## 6. Track and rendering
 
-The track is a normalized sequence of points in `src/game.js` (`TRACK`). It is converted into logical world coordinates between `pathTop` and `pathBottom`. Cumulative segment lengths let `positionAt(distance)` place Bloons along the path. `distanceFromTrack(x, y)` computes the nearest distance from a candidate tower position to any track segment.
+The track layout and geometry live in `src/world/track.js`. `Track.resize()` converts normalized points into logical world coordinates, computes cumulative segment lengths, and exposes `positionAt(distance)` and `distanceFrom(x, y)`. `Game` mirrors the generated points and dimensions for the existing renderer API.
 
 The game is rendered by PixiJS using WebGL. The SVGs are loaded as PixiJS textures and displayed as sprites. If an SVG fails to load, `drawAsset` uses a simple circle fallback, so missing artwork should not crash the simulation. The SVGs are original project assets and should remain SVG rather than being replaced with generated raster art. Dart Monkey art is designed from an overhead gameplay view, not a front-facing character portrait. The face is small and asymmetrically tucked toward the lower-right edge of the head, with one hand and dart visible at the side; most of the body stays hidden. Upgrade variants should preserve this shared silhouette while changing only their appropriate headband, equipment, or themed details.
 
@@ -82,6 +87,7 @@ The game is rendered by PixiJS using WebGL. The SVGs are loaded as PixiJS textur
 - There are no maps, alternate tracks, abilities, boss Bloons, audio, online features, or mid-game save/load.
 - Tower selection/building is pointer-driven on the canvas plus buttons in the panel. Do not add DOM overlays that block canvas pointer events without checking input behavior.
 - `Game.update()` does not rebuild the DOM. UI refresh is throttled to about every 0.15 seconds, while direct player actions trigger immediate refreshes.
+- `Game` remains the orchestration facade for now; combat and projectile resolution are still in `src/game.js` and are scheduled for later extraction.
 - `UI.refresh()` rebuilds the selected-tower panel with `innerHTML`; preserve the IDs and listeners it expects (`#upgrade`, `#sell`).
 - `localStorage` is accessed by `Game` during construction. If making the game run in restricted embedded contexts, guard storage access.
 
@@ -90,6 +96,7 @@ The game is rendered by PixiJS using WebGL. The SVGs are loaded as PixiJS textur
 No third-party Python dependencies are required. Use Python 3.10+.
 
 ```sh
+node --test tests/*.test.js
 python .github/scripts/build.py --check
 python .github/scripts/build.py
 python -m http.server 8000 --directory dist
@@ -108,6 +115,7 @@ The root `shenanigans/` folder is a deliberately unserious log of ChatGPT's occa
 ## 10. Change protocol for future work
 
 1. Read this file and inspect the actual source before proposing a change.
+2. Run `node --test tests/*.test.js` for the dependency-free core-system tests.
 2. Keep game rules in `src/game.js`, tower definitions in `src/towers.js`, Bloon stats in `src/bloons.js`, DOM behavior in `src/ui.js`, rendering in `src/renderer/`, scheduling in `src/engine/`, and boot/input wiring in `src/main.js.
 3. Keep asset filenames synchronized with the references in `Game.loadAssets()` and `UI.buildButtons()`.
 4. Add or update diagnostics when introducing a new asset type, module format, or build input.
@@ -151,3 +159,17 @@ When diagnosing a bug, identify the owning module first, trace the caller and da
 `attackSpeed` is attacks per second, so its normal interval is `1 / attackSpeed`. `attackCooldown` is an additive delay and defaults to zero; a temporary effect can add fractional seconds without rewriting base attack speed. Runtime `cooldown` counts down separately.
 
 `burstCount` and `projectileCount` are independent. A burst count of 3 with a projectile count of 2 performs three attacks and creates two projectiles per attack, for six projectiles total. `burstRemaining` and `burstTimer` are runtime state, not definition stats. The registry includes optional future support/ability fields; their presence does not imply those mechanics are implemented.
+
+
+## 12. Core refactor status
+
+The `refactor/core-foundation` branch begins an incremental refactor without changing the existing game rules or replacing the renderer.
+
+- Track geometry is extracted into `src/world/track.js`.
+- Placement validation and tower hit-testing are extracted into `src/systems/placement.js`.
+- Round queue generation is extracted into `src/systems/rounds.js`.
+- Economy constants and calculations are extracted into `src/systems/economy.js`. Best-round storage is guarded so restricted browser storage cannot prevent game construction.
+- `src/game.js` coordinates these modules. Combat, Bloon layer transitions, projectile collision, and application-level game states have not yet been refactored.
+- `tests/systems.test.js` uses Node's built-in test runner. Run it with `node --test tests/*.test.js`.
+
+This branch is intentionally a foundation pass. Do not describe child Bloons, a main menu, pause states, or true projectile pierce as implemented until their respective systems and tests exist.

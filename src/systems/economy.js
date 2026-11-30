@@ -13,17 +13,19 @@ export function getLeakDamage(tier) {
   return tier + 1;
 }
 
-export function loadBestRound(storage = globalThis.localStorage) {
+export function loadBestRound(storage) {
   try {
-    return Number(storage?.getItem("btd5ever.best") || 0) || 0;
+    const source = storage ?? globalThis.localStorage;
+    return Number(source?.getItem("btd5ever.best") || 0) || 0;
   } catch {
     return 0;
   }
 }
 
-export function saveBestRound(best, storage = globalThis.localStorage) {
+export function saveBestRound(best, storage) {
   try {
-    storage?.setItem("btd5ever.best", String(best));
+    const target = storage ?? globalThis.localStorage;
+    target?.setItem("btd5ever.best", String(best));
   } catch {
     // Best-round persistence is optional in restricted browser contexts.
   }
