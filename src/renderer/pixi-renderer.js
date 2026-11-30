@@ -1,6 +1,6 @@
 import { Assets, Container, Graphics, Sprite } from "https://cdn.jsdelivr.net/npm/pixi.js@8.23.0/dist/pixi.min.mjs";
 import { BLOONS } from "../bloons.js?v=7";
-import { TOWERS, getTowerAsset } from "../towers.js?v=7";
+import { TOWERS, getTowerAsset } from "../towers.js?v=8";
 
 const ASSETS = [
   ["dart-monkey", "towers/dart-monkey"],
@@ -46,7 +46,7 @@ export class PixiRenderer {
 
   async loadAssets() {
     await Promise.all(ASSETS.map(async ([name, path]) => {
-      const texture = await Assets.load("assets/" + path + ".svg?v=10");
+      const texture = await Assets.load("assets/" + path + ".svg?v=11");
       this.textures.set(name, texture);
     }));
     const castleTexture = this.textures.get("castle");
