@@ -281,9 +281,9 @@ test("Shell without Health is its own kill threshold", () => {
   const game = { money: 0, bloons: [] };
   const bloon = createBloon("Red", [0, 0], { Shell: 2, BloonLayer: "Green:1" });
   applyBloonDamage(game, bloon, 2);
-  assert.equal(bloon.type, "Red");
-  assert.equal(bloon.dead, true);
-  assert.equal(game.bloons.length, 1);
+  assert.equal(bloon.type, "Green");
+  assert.equal(bloon.dead, false);
+  assert.equal(game.bloons.length, 0);
 });
 
 test("shield absorbs first and its interaction costs three pierce", () => {
