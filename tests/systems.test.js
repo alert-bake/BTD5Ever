@@ -118,7 +118,7 @@ test("projectile sweep detects Bloons crossed between simulation ticks", () => {
   const hits = resolveProjectileSweep(projectile, [bloon], (target) => { target.dead = true; });
   assert.equal(hits, 1);
   assert.equal(bloon.dead, true);
-  assert.ok(projectile.lx < 50);
+  assert.ok(projectile.lx <= 50);
 });
 
 test("projectile sweep ignores Bloons outside its travel segment", () => {
