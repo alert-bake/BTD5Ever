@@ -15,6 +15,7 @@
       <div class="stat cash">$<span id="cash">650</span></div>
       <div class="stat round">Round <span id="round">0</span></div>
       <div class="stat best">Best <span id="best">0</span></div>
+      <button id="pause-button" class="pause-button" type="button" aria-label="Pause game">Ⅱ</button>
     </section>
     <section id="tower-panel" aria-label="Tower selection">
       <div id="selected-info" class="selected-info" hidden></div>
@@ -22,6 +23,12 @@
       <button id="go-button" class="go-button" type="button">GO</button>
     </section>
     <div id="message" role="status"></div>
+    <div id="main-menu" class="screen-overlay">
+      <div class="screen-card"><p class="eyebrow">BTD5Ever</p><h1>Bloon Defense</h1><p>Build your defense. Keep the Bloons out.</p><button id="play-button" type="button">PLAY</button></div>
+    </div>
+    <div id="pause-screen" class="screen-overlay" hidden>
+      <div class="screen-card"><p class="eyebrow">GAME PAUSED</p><h1>Take a breather.</h1><button id="resume-button" type="button">RESUME</button></div>
+    </div>
     <div id="game-over" hidden>
       <div class="game-over-card">
         <h1>Game over</h1>
@@ -30,6 +37,6 @@
       </div>
     </div>
   </main>
-  <script type="module" src="src/main.js?v=7"></script>
+  <script type="module" src="src/main.js?v=8"></script>
 </body>
 </html>
