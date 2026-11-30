@@ -188,3 +188,12 @@ The five basic Bloon tiers use one hit point per layer. Their child chain is Red
 The application has four explicit states: `menu`, `playing`, `paused`, and `gameOver`. The initial state is the main menu; Play starts the simulation, the pause control freezes simulation updates, Resume returns to play, and game over is a terminal overlay. Play again resets the run in-place through `Game.restart()`, preserving the saved best round without reloading the page. A leak that reaches zero lives terminates gameplay immediately for the remainder of that simulation tick. The fixed-step scheduler may continue rendering while paused, but `Game.update()` does not advance gameplay.
 
 Projectile collision checks the segment traveled during the current simulation tick against living Bloons, preventing fast projectiles from skipping over targets between ticks. The first collision along the segment becomes the impact point; existing pierce and Bomb splash resolution then run from that point. This is a per-tick swept segment test, not continuous physics across curved Bloon movement.
+
+
+## 15. Configurable Bloon attributes (implementation pass)
+
+Bloons now accept optional attribute fields through `createBloon`, including Health, Shell, Fortification, ReinforcedHealth, Immunities, Susceptibilities, Regrow, Camo, SuperCamo, Shielded, ShieldHealth, and Quantum. Canonical design names are accepted and mapped to lowercase runtime properties.
+
+`BloonLayer` accepts a string such as `Green:3` or an array of child definitions. A multi-child result creates separate Bloon entities at the parent's position and track distance. Existing single-child tier transformations remain in-place, and classic damage overflow continues through successive one-child layers.
+
+Damage order is Shield -> Fortification -> actual Health/Shell. Shields do not check immunity or susceptibility tags. A shielded Bloon consumes three projectile pierce per shield interaction; an ordinary Bloon consumes one. Health is the explicit kill pool. If Health is absent, Shell is the kill pool; reaching zero triggers the configured children. Damage-tag multipliers and the remaining attribute behaviors are still an implementation work-in-progress and require dedicated gameplay rules before activation.

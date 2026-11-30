@@ -1,5 +1,5 @@
 import { TOWERS, createTower, upgradeCost, getUpgrade, canUpgrade, applyUpgradeEffect } from "./towers.js?v=9";
-import { BLOONS, createBloon } from "./bloons.js?v=7";
+import { BLOONS, createBloon } from "./bloons.js?v=9";
 import { Track } from "./world/track.js";
 import { createRoundPlan } from "./systems/rounds.js";
 import {
@@ -7,7 +7,7 @@ import {
   loadBestRound, saveBestRound
 } from "./systems/economy.js";
 import { canPlaceTower, findTowerAt } from "./systems/placement.js";
-import { targetsInRange, applyBloonDamage, resolveProjectileImpact, resolveProjectileSweep } from "./systems/combat.js?v=2";
+import { targetsInRange, applyBloonDamage, resolveProjectileImpact, resolveProjectileSweep } from "./systems/combat.js?v=3";
 
 export class Game {
   constructor() {
@@ -233,7 +233,7 @@ export class Game {
     }
 
     for (const bloon of this.bloons) {
-      const speed = BLOONS[bloon.tier].speed *
+      const speed = (bloon.speed ?? BLOONS[bloon.tier]?.speed ?? 55) *
         (bloon.slow > 0 ? 1 - (bloon.slowAmount ?? 0.5) : 1);
       bloon.slow = Math.max(0, bloon.slow - step);
       bloon.distance += speed * step;

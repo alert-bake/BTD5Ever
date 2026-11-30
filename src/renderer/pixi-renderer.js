@@ -1,5 +1,5 @@
 import { Assets, Container, Graphics, Sprite } from "https://cdn.jsdelivr.net/npm/pixi.js@8.23.0/dist/pixi.min.mjs";
-import { BLOONS } from "../bloons.js?v=8";
+import { BLOONS } from "../bloons.js?v=9";
 import { TOWERS, getTowerAsset } from "../towers.js?v=9";
 
 const ASSETS = [
@@ -159,6 +159,11 @@ export class PixiRenderer {
       const y = (bloon.prevY ?? bloon.y) + (bloon.y - (bloon.prevY ?? bloon.y)) * alpha;
       renderedBloonPositions.set(bloon, [x, y]);
       this.bloonShadowLayer.ellipse(x + 3, y + 14, 9, 4).fill({ color: 0x000000, alpha: 0.18 });
+      const assetName = (bloon.name ?? BLOONS[bloon.tier]?.name ?? "Red").toLowerCase();
+      if (!this.textures.has(assetName)) {
+        const color = Number.parseInt(String(bloon.color ?? "#e53935").replace("#", ""), 16);
+        this.overlay.circle(x, y, 12).fill(Number.isFinite(color) ? color : 0xe53935);
+      }
       if (bloon.slow > 0) {
         this.overlay.ellipse(x, y, 15, 17).stroke({ color: 0xb3e5fc, width: 3 });
       }
@@ -166,7 +171,7 @@ export class PixiRenderer {
 
     this.syncSprites(
       game.bloons, this.bloonSprites, this.bloonLayer,
-      (bloon) => BLOONS[bloon.tier].name.toLowerCase(),
+      (bloon) => (bloon.name ?? BLOONS[bloon.tier]?.name ?? "Red").toLowerCase(),
       (bloon) => renderedBloonPositions.get(bloon) ?? [bloon.x, bloon.y],
       () => 28
     );
