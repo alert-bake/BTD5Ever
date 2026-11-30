@@ -1,7 +1,7 @@
 import { Application } from "https://cdn.jsdelivr.net/npm/pixi.js@8.23.0/dist/pixi.min.mjs";
-import { Game } from "./game.js?v=8";
-import { UI } from "./ui.js?v=7";
-import { PixiRenderer } from "./renderer/pixi-renderer.js?v=7";
+import { Game } from "./game.js?v=9";
+import { UI } from "./ui.js?v=8";
+import { PixiRenderer } from "./renderer/pixi-renderer.js?v=8";
 import { GameScheduler, GAME_TIMING } from "./engine/scheduler.js?v=7";
 
 const game = new Game();
@@ -47,7 +47,7 @@ app.canvas.addEventListener("pointermove", (event) => {
 
 app.canvas.addEventListener("pointerdown", (event) => {
   const { x, y } = pointerPosition(event);
-  if (game.gameOver) return;
+  if (game.state !== "playing") return;
 
   const tower = [...game.towers].reverse().find((item) => Math.hypot(item.x - x, item.y - y) < 25);
   if (tower) {
