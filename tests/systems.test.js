@@ -252,3 +252,53 @@ test("game over is represented by the application state only", () => {
   assert.equal(game.state, "gameOver");
   assert.equal("gameOver" in game, false);
 });
+
+
+import { normalizeBloonLayer } from "../src/bloons.js";
+
+test("BloonLayer parses a named child and count", () => {
+  assert.deepEqual(normalizeBloonLayer("Green:3"), [{ type: "Green", count: 3 }]);
+});
+
+test("custom multi-child BloonLayer creates three child entities", () => {
+  const game = { money: 0, bloons: [] };
+  const bloon = createBloon("Pink", [12, 24], { Health: 1, BloonLayer: "Green:3" });
+  const result = applyBloonDamage(game, bloon, 1);
+  assert.equal(result.destroyed, true);
+  assert.equal(game.bloons.length, 3);
+  assert.ok(game.bloons.every(child => child.type === "Green"));
+});
+
+test("Health reaching zero triggers its configured children", () => {
+  const game = { money: 0, bloons: [] };
+  const bloon = createBloon("Red", [0, 0], { Health: 2, BloonLayer: "Blue:2" });
+  applyBloonDamage(game, bloon, 2);
+  assert.equal(bloon.dead, true);
+  assert.equal(game.bloons.length, 2);
+});
+
+test("Shell without Health is its own kill threshold", () => {
+  const game = { money: 0, bloons: [] };
+  const bloon = createBloon("Red", [0, 0], { Shell: 2, BloonLayer: "Green:1" });
+  applyBloonDamage(game, bloon, 2);
+  assert.equal(bloon.type, "Red");
+  assert.equal(bloon.dead, true);
+  assert.equal(game.bloons.length, 1);
+});
+
+test("shield absorbs first and its interaction costs three pierce", () => {
+  const game = { money: 0, bloons: [] };
+  const bloon = createBloon("Red", [0, 0], { Shielded: true, ShieldHealth: 1, Health: 1, BloonLayer: "Blue:1" });
+  const result = applyBloonDamage(game, bloon, 1);
+  assert.equal(result.pierceCost, 3);
+  assert.equal(bloon.shielded, false);
+  assert.equal(bloon.health, 1);
+});
+
+test("legacy layer overflow still pops multiple tiers", () => {
+  const game = { money: 0, bloons: [] };
+  const bloon = createBloon(4, [0, 0]);
+  const result = applyBloonDamage(game, bloon, 3);
+  assert.equal(result.layersPopped, 3);
+  assert.equal(bloon.tier, 1);
+});
