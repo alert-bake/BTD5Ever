@@ -44,7 +44,7 @@ test("economy rules remain centralized and deterministic", () => {
 });
 
 
-import { BLOONS, createBloon } from "../src/bloons.js";
+import { BLOONS, createBloon } from "../src/bloons.js?v=9";
 import { createTower, canUpgrade, applyUpgradeEffect } from "../src/towers.js";
 import { applyBloonDamage, resolveProjectileImpact } from "../src/systems/combat.js";
 
@@ -254,7 +254,7 @@ test("game over is represented by the application state only", () => {
 });
 
 
-import { normalizeBloonLayer } from "../src/bloons.js";
+import { normalizeBloonLayer } from "../src/bloons.js?v=9";
 
 test("BloonLayer parses a named child and count", () => {
   assert.deepEqual(normalizeBloonLayer("Green-bloon:3"), [{ type: "Green-bloon", count: 3 }]);
@@ -304,7 +304,7 @@ test("legacy layer overflow still pops multiple tiers", () => {
 });
 
 
-import { registerBloonDefinition } from "../src/bloons.js";
+import { registerBloonDefinition } from "../src/bloons.js?v=9";
 
 test("registered custom Bloons support self-referencing BloonLayer", () => {
   registerBloonDefinition({ name: "RecursiveTest", children: [{ type: "RecursiveTest", count: 1 }] });
