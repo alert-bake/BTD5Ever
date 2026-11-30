@@ -130,3 +130,21 @@ test("projectile sweep ignores Bloons outside its travel segment", () => {
   assert.equal(hits, 0);
   assert.equal(bloon.dead, false);
 });
+
+
+import { Game } from "../src/game.js";
+
+test("application state transitions gate simulation updates", () => {
+  const game = new Game();
+  assert.equal(game.state, "menu");
+  assert.equal(game.start(), true);
+  assert.equal(game.state, "playing");
+  assert.equal(game.togglePause(), true);
+  assert.equal(game.state, "paused");
+  const before = game.nextRoundTimer;
+  game.update(1);
+  assert.equal(game.nextRoundTimer, before);
+  assert.equal(game.togglePause(), true);
+  assert.equal(game.state, "playing");
+  assert.equal(game.start(), false);
+});
