@@ -233,7 +233,7 @@ export class Game {
     }
 
     for (const bloon of this.bloons) {
-      const speed = BLOONS[bloon.tier].speed *
+      const speed = (bloon.speed ?? BLOONS[bloon.tier]?.speed ?? 55) *
         (bloon.slow > 0 ? 1 - (bloon.slowAmount ?? 0.5) : 1);
       bloon.slow = Math.max(0, bloon.slow - step);
       bloon.distance += speed * step;
