@@ -15,7 +15,7 @@ export class UI {
   buildButtons() {
     for(const [type,def] of Object.entries(TOWERS)){
       const b=document.createElement("button");b.type="button";b.className="tower-button";b.dataset.type=type;
-      b.innerHTML='<img src="assets/towers/'+def.asset+'.svg?v=5" alt=""><span>'+def.shortName+'</span><small>$'+def.cost+'</small>';
+      b.innerHTML='<img src="assets/towers/'+def.asset+'.svg?v=7" alt=""><span>'+def.shortName+'</span><small>$'+def.cost+'</small>';
       b.addEventListener("click",()=>{this.game.placing=type;this.game.selected=null;this.refresh();});
       this.buttons.append(b);
     }
@@ -36,7 +36,7 @@ export class UI {
           const label=next?next.name:"PATH MAX";
           return '<button class="path-upgrade" data-path="'+path+'" '+(!allowed||g.money<cost?"disabled":"")+'><strong>'+(path===1?"Top":"Bottom")+' '+t.path[path-1]+'/4</strong><span>'+label+'</span><small>'+(next?"$"+cost:"MAX")+'</small></button>';
         }).join("");
-        this.info.innerHTML='<div class="selected-copy"><strong>Dart Monkey · '+t.path[0]+'-'+t.path[1]+'</strong>Range '+Math.round(t.range)+' · Damage '+t.damage+'</div><div class="upgrade-paths">'+paths+'</div><button class="sell" id="sell">Sell $'+Math.round(t.spent*.7)+'</button>';
+        this.info.innerHTML='<div class="selected-copy"><strong>Dart Monkey · '+t.path[0]+'-'+t.path[1]+'</strong>Range '+Math.round(t.range)+' · Damage '+t.damage+' · Burst '+t.burstCount+'×'+t.projectileCount+'</div><div class="upgrade-paths">'+paths+'</div><button class="sell" id="sell">Sell $'+Math.round(t.spent*.7)+'</button>';
         this.info.querySelectorAll("[data-path]").forEach(button=>button.addEventListener("click",()=>{g.upgrade(t,Number(button.dataset.path));this.refresh();}));
       } else {
         const cost=upgradeCost(t),max=t.level>=3;

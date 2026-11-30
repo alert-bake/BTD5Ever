@@ -32,7 +32,7 @@ The diagnostic pass checks the HTML entry point, local HTML references, relative
 - `src/renderer/pixi-renderer.js`: PixiJS scene, SVG textures, and rendering
 - `src/engine/scheduler.js`: fixed-step simulation and independent timer-driven rendering
 - `src/game.js`: game state, rounds, track, towers, Bloon movement, combat, and fixed-step updates
-- `src/towers.js`: tower definitions and creation/upgrades
+- `src/towers.js`: canonical tower stat defaults, tower definitions, and creation/upgrades
 - `src/bloons.js`: Bloon definitions and creation
 - `src/ui.js`: HUD, tower controls, and game-over UI
 - `assets/`: original SVG game artwork
@@ -42,6 +42,8 @@ The diagnostic pass checks the HTML entry point, local HTML references, relative
 
 PixiJS 8.23.0 is loaded as a pinned browser ES module from jsDelivr. There are no npm, bundler, or build-time dependencies. The game targets 30 simulation ticks per second and 60 render callbacks per second using `setTimeout`; browser throttling means these are targets, not hard real-time guarantees.
 
-The prototype currently has three tower types and five basic Bloon tiers. Three-path upgrades, child-spawning Bloon hierarchy, and true projectile pierce are not implemented yet.
+Tower firing separates `attackSpeed` (attacks per second), additive `attackCooldown`, `burstCount` (attacks per burst), and `projectileCount` (projectiles per attack). The shared defaults live in `src/towers.js`.
+
+The prototype currently has three tower types and five basic Bloon tiers. Three-path upgrades, child-spawning Bloon hierarchy, and full projectile-pierce behavior are not implemented yet.
 
 BTD5Ever is an independent fan project and is not affiliated with or endorsed by Ninja Kiwi.

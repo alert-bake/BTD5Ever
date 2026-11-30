@@ -46,7 +46,7 @@ export class PixiRenderer {
 
   async loadAssets() {
     await Promise.all(ASSETS.map(async ([name, path]) => {
-      const texture = await Assets.load("assets/" + path + ".svg?v=5");
+      const texture = await Assets.load("assets/" + path + ".svg?v=7");
       this.textures.set(name, texture);
     }));
     const castleTexture = this.textures.get("castle");

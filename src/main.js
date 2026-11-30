@@ -1,8 +1,8 @@
 import { Application } from "https://cdn.jsdelivr.net/npm/pixi.js@8.23.0/dist/pixi.min.mjs";
-import { Game } from "./game.js?v=6";
-import { UI } from "./ui.js?v=6";
-import { PixiRenderer } from "./renderer/pixi-renderer.js?v=6";
-import { GameScheduler, GAME_TIMING } from "./engine/scheduler.js?v=6";
+import { Game } from "./game.js?v=7";
+import { UI } from "./ui.js?v=7";
+import { PixiRenderer } from "./renderer/pixi-renderer.js?v=7";
+import { GameScheduler, GAME_TIMING } from "./engine/scheduler.js?v=7";
 
 const game = new Game();
 game.resize();

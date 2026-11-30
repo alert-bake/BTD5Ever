@@ -67,9 +67,9 @@ export class Game {
       this.money-=cost; tower.spent+=cost; tower.path[path-1]++;
       const effect=upgrade.effect;
       if(effect.range) tower.range+=effect.range;
-      if(effect.rateMultiplier) tower.rate*=effect.rateMultiplier;
+      if(effect.attackSpeedMultiplier) tower.attackSpeed*=effect.attackSpeedMultiplier;
       if(effect.damage) tower.damage+=effect.damage;
-      if(effect.projectiles) tower.projectiles=effect.projectiles;
+      if(effect.projectileCount) tower.projectileCount=effect.projectileCount;
       if(effect.pierce) tower.pierce=effect.pierce;
       if(effect.ability) tower.ability=effect.ability;
       tower.level=tower.path[0]+tower.path[1];
@@ -78,7 +78,7 @@ export class Game {
       const cost=upgradeCost(tower);
       if(this.money<cost) return false;
       this.money-=cost; tower.spent+=cost; tower.level++;
-      tower.range*=1.12; tower.rate*=.82;
+      tower.range*=1.12; tower.attackSpeed*=1/.82;
       if(tower.type!=="ice" && tower.level!==2) tower.damage++;
     }
     tower.scale=1.5; this.onChange(); return true;
@@ -130,26 +130,31 @@ export class Game {
       else [b.x,b.y]=this.positionAt(b.distance);
     }
     for(const t of this.towers) {
-      t.cooldown-=step; t.scale+=(1-t.scale)*Math.min(1,step*10); if(t.cooldown>0) continue;
+      t.cooldown-=step;t.scale+=(1-t.scale)*Math.min(1,step*10);t.burstTimer-=step;
       const targets=this.bloons.filter(b=>!b.dead&&Math.hypot(b.x-t.x,b.y-t.y)<=t.range).sort((a,b)=>b.distance-a.distance);
-      const target=targets[0]; if(!target) continue;
-      t.cooldown=t.rate; t.scale=1.25;
-      if(t.type==="ice") {
-        for(const b of this.bloons) if(!b.dead&&Math.hypot(b.x-t.x,b.y-t.y)<=t.range){b.slow=1.5+t.level*.5;if(t.level>1)this.pop(b,1);}
-      } else if(t.type==="dart") {
-        for(const victim of targets.slice(0,t.projectiles)) {
-          this.projectiles.push({x:t.x,y:t.y,prevX:t.x,prevY:t.y,target:victim,lx:victim.x,ly:victim.y,damage:t.damage,bomb:false,pierce:t.pierce});
-        }
-      } else {
-        this.projectiles.push({x:t.x,y:t.y,prevX:t.x,prevY:t.y,target,lx:target.x,ly:target.y,damage:t.damage,bomb:true,pierce:1});
+      const target=targets[0],inBurst=t.burstRemaining>0;
+      const burstReady=inBurst&&t.burstTimer<=0&&target,newBurstReady=!inBurst&&t.cooldown<=0&&target;
+      if(!burstReady&&!newBurstReady)continue;
+      t.scale=1.25;
+      if(newBurstReady){t.cooldown=1/Math.max(.001,t.attackSpeed)+t.attackCooldown;t.burstRemaining=Math.max(0,t.burstCount-1);}
+      else t.burstRemaining=Math.max(0,t.burstRemaining-1);
+      t.burstTimer=t.burstInterval;
+      if(t.type==="ice"){
+        for(const b of this.bloons)if(!b.dead&&Math.hypot(b.x-t.x,b.y-t.y)<=t.range){b.slow=Math.max(b.slow,t.slowDuration);if(t.level>1)this.pop(b,1);}
+      }else if(t.type==="dart"){
+        for(const victim of targets.slice(0,t.projectileCount))this.projectiles.push({x:t.x,y:t.y,prevX:t.x,prevY:t.y,target:victim,lx:victim.x,ly:victim.y,damage:t.damage,bomb:false,pierce:t.pierce,speed:t.projectileSpeed,life:t.projectileLifetime});
+      }else{
+        this.projectiles.push({x:t.x,y:t.y,prevX:t.x,prevY:t.y,target,lx:target.x,ly:target.y,damage:t.damage,bomb:true,pierce:t.pierce,speed:t.projectileSpeed,life:t.projectileLifetime,splashRadius:t.splashRadius,splashDamage:t.splashDamage});
       }
     }
     for(const p of this.projectiles) {
+      p.life=(p.life??2)-step;
+      if(p.life<=0){p.done=true;continue;}
       if(p.target&&!p.target.dead){p.lx=p.target.x;p.ly=p.target.y;}
-      const dx=p.lx-p.x,dy=p.ly-p.y,d=Math.hypot(dx,dy),velocity=(p.bomb?300:480)*step;
+      const dx=p.lx-p.x,dy=p.ly-p.y,d=Math.hypot(dx,dy),velocity=(p.speed??(p.bomb?300:480))*step;
       if(d<=velocity+6) {
         p.done=true;
-        if(p.bomb){for(const b of this.bloons)if(Math.hypot(b.x-p.lx,b.y-p.ly)<48)this.pop(b,p.damage);}
+        if(p.bomb){for(const b of this.bloons)if(Math.hypot(b.x-p.lx,b.y-p.ly)<(p.splashRadius??48))this.pop(b,p.splashDamage??p.damage);}
         else {
           const victims=this.bloons.filter(b=>!b.dead&&Math.hypot(b.x-p.lx,b.y-p.ly)<30).sort((a,b)=>b.distance-a.distance).slice(0,p.pierce);
           if(!victims.length&&p.target&&!p.target.dead)victims.push(p.target);

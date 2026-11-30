@@ -14,7 +14,7 @@ BTD5Ever is a small, standalone, browser-based tower-defense prototype inspired 
 - `src/renderer/pixi-renderer.js` owns the PixiJS scene graph, SVG texture loading, world rendering, and render interpolation. It does not own game rules.
 - `src/engine/scheduler.js` owns the fixed-step simulation clock and independent render cadence. It uses `setTimeout`, not `requestAnimationFrame` or the PixiJS ticker.
 - `src/game.js` owns game state, track geometry, tower placement, rounds, Bloon movement, targeting, attacks, damage, and rewards.
-- `src/towers.js` is the source of truth for tower definitions, tower instance creation, and generic upgrade pricing.
+- `src/towers.js` is the source of truth for canonical tower stat defaults, tower definitions, tower instance creation, and generic upgrade pricing.
 - `src/bloons.js` is the source of truth for Bloon tier stats and Bloon instance creation.
 - `src/ui.js` creates the tower buttons and updates the HUD, selected-tower controls, speed/GO button, and game-over overlay.
 - `assets/towers/*.svg` contains the Dart Monkey upgrade variants, Bomb Tower, Ice Tower, and castle artwork. Dart Monkey sprites use a compact overhead silhouette: oversized round head, side ears, face tucked toward the lower-right edge of the overhead head, with asymmetric tiny features rather than two centered portrait eyes, curled tail, and one visible dart-holding hand. Keep this camera orientation consistent across every upgrade; do not draw front-facing portraits or full upright bodies.
@@ -63,7 +63,7 @@ Towers can be placed only inside the playable vertical area, at least 30 logical
 
 Dart Monkey has two data-driven upgrade paths with four tiers each. The first two visual tiers are shared between paths: green headband at tier 1 and red headband at tier 2. Top-path tier 3/4 use Spike-O-Pult/Juggernaut artwork; bottom-path tier 3/4 use Triple Darts/Super Monkey Fan Club artwork. Only one path may exceed tier 2. Upgrade entries own their costs, stat effects, and visual assets. Spike-O-Pult/Juggernaut projectiles can hit multiple nearby Bloons; Triple Darts and Super Monkey Fan Club fire at multiple targets per attack. Bomb and Ice retain the generic linear upgrade path. Towers start at level 1 and can reach level 3. Upgrade price is `round(baseCost * 0.8 * currentLevel)`. Each generic upgrade multiplies range by 1.12 and fire interval by 0.82. Non-Ice generic towers gain damage at level 3.
 
-Dart towers fire moving single-target projectiles. At level 3, Dart fires a second projectile at the same target. Bomb towers fire slower moving projectiles that deal area damage to Bloons within 48 units of impact. Ice towers do not create projectiles; they slow every Bloon in range for 1.5 seconds plus 0.5 seconds per tower level. Ice towers above level 1 also deal 1 damage to each Bloon in range when the freeze pulse triggers.
+Dart towers fire moving projectiles. `projectileCount` controls how many targets receive a projectile per attack. `burstCount` controls how many attacks occur in one burst; subsequent attacks are spaced by `burstInterval`. Bomb towers fire slower moving projectiles that deal area damage to Bloons within 48 units of impact. Ice towers do not create projectiles; they slow every Bloon in range for 1.5 seconds plus 0.5 seconds per tower level. Ice towers above level 1 also deal 1 damage to each Bloon in range when the freeze pulse triggers.
 
 Targeting chooses the in-range, living Bloon with the greatest distance traveled along the track. Projectile speed is 480 logical units/second for Dart and 300 for Bomb, scaled by game speed.
 
@@ -115,3 +115,39 @@ The root `shenanigans/` folder is a deliberately unserious log of ChatGPT's occa
 6. Update this INFOBASE whenever mechanics, file responsibilities, build commands, or known limitations change. Do not document planned mechanics as implemented.
 
 When diagnosing a bug, identify the owning module first, trace the caller and data flow, then make the smallest testable correction. Prefer explicit console/build diagnostics over silent fallback behavior for developer errors. Runtime fallbacks for optional SVG artwork are intentional.
+
+
+## 11. Canonical tower stats and firing model
+
+`TOWER_STAT_DEFAULTS` defines a duplicate-free shared stat vocabulary. Optional mechanics use neutral defaults unless a tower defines them.
+
+| Stat | Meaning |
+| --- | --- |
+| `range` | Attack radius |
+| `damage` | Damage per hit |
+| `pierce` | Maximum Bloons affected by a piercing projectile |
+| `attackSpeed` | Normal attacks per second |
+| `attackCooldown` | Additional delay in seconds from effects such as boss slow |
+| `burstCount` | Number of attacks in one burst |
+| `burstInterval` | Time between attacks inside a burst |
+| `projectileCount` | Number of projectiles created by each attack |
+| `projectileSpeed` | Projectile travel speed |
+| `projectileLifetime` | Maximum projectile lifetime |
+| `splashRadius` | Area-of-effect radius |
+| `splashDamage` | Area damage |
+| `slowAmount` | Movement-speed reduction |
+| `slowDuration` | Slow duration |
+| `camoDetection` | Can target camo Bloons |
+| `leadDamage` | Can damage lead Bloons |
+| `frozenDamage` | Can damage frozen Bloons |
+| `abilityCooldown` | Ability recharge time |
+| `abilityDuration` | Ability active duration |
+| `buffRadius` | Support-effect radius |
+| `damageBonus` | Bonus damage granted to affected towers |
+| `rangeBonus` | Bonus range granted to affected towers |
+| `attackSpeedBonus` | Bonus attack speed granted to affected towers |
+| `incomePerRound` | Cash generated per round |
+
+`attackSpeed` is attacks per second, so its normal interval is `1 / attackSpeed`. `attackCooldown` is an additive delay and defaults to zero; a temporary effect can add fractional seconds without rewriting base attack speed. Runtime `cooldown` counts down separately.
+
+`burstCount` and `projectileCount` are independent. A burst count of 3 with a projectile count of 2 performs three attacks and creates two projectiles per attack, for six projectiles total. `burstRemaining` and `burstTimer` are runtime state, not definition stats. The registry includes optional future support/ability fields; their presence does not imply those mechanics are implemented.
