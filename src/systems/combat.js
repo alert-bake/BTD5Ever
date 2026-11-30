@@ -69,9 +69,16 @@ export function applyBloonDamage(game, bloon, damage, damageType = null) {
   if (layersPopped && (hasHealth || hasShell)) {
     const children = bloon.children ?? [];
     const childCount = children.reduce((sum, child) => sum + Math.max(0, Math.floor(child.count ?? 1)), 0);
-    bloon.dead = true;
-    for (const child of children) for (let i=0;i<Math.max(0,Math.floor(child.count ?? 1));i++) {
-      spawned.push(createBloon(child.type,[bloon.x,bloon.y],{distance:bloon.distance,slow:bloon.slow,slowAmount:bloon.slowAmount}));
+    if (childCount === 1) {
+      const child = children.find(item => item.count > 0);
+      const next = createBloon(child.type,[bloon.x,bloon.y],{distance:bloon.distance,slow:bloon.slow,slowAmount:bloon.slowAmount});
+      Object.assign(bloon,next);
+      bloon.prevX=bloon.x; bloon.prevY=bloon.y;
+    } else {
+      bloon.dead = true;
+      for (const child of children) for (let i=0;i<Math.max(0,Math.floor(child.count ?? 1));i++) {
+        spawned.push(createBloon(child.type,[bloon.x,bloon.y],{distance:bloon.distance,slow:bloon.slow,slowAmount:bloon.slowAmount}));
+      }
     }
   }
   if (layersPopped) game.money += POP_HIT_REWARD * layersPopped;
