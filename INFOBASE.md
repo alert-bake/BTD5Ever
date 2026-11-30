@@ -170,10 +170,10 @@ The `refactor/core-foundation` branch begins an incremental refactor without cha
 - Placement validation and tower hit-testing are extracted into `src/systems/placement.js`.
 - Round queue generation is extracted into `src/systems/rounds.js`.
 - Economy constants and calculations are extracted into `src/systems/economy.js`. Best-round storage is guarded so restricted browser storage cannot prevent game construction.
-- `src/game.js` coordinates these modules. Combat, Bloon layer transitions, projectile collision, and application-level game states have not yet been refactored.
+- `src/game.js` coordinates these modules and gates simulation updates through the `menu`, `playing`, `paused`, and `gameOver` application states. Combat and projectile collision are delegated to `src/systems/combat.js`.
 - `tests/systems.test.js` uses Node's built-in test runner. Run it with `node --test tests/*.test.js`; it covers track, round, economy, Bloon layers, damage overflow, and projectile pierce.
 
-This branch is intentionally a foundation pass. Do not describe child Bloons, a main menu, pause states, or true projectile pierce as implemented until their respective systems and tests exist.
+The branch has progressed beyond the foundation pass: child-layer Bloons, the main menu, pause/resume states, and per-tick swept projectile collision now have implementation and tests. Continuous physics collision and multi-child special Bloons remain unimplemented.
 
 
 ## 13. Bloon layers and combat extraction
