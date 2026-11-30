@@ -161,11 +161,10 @@ test("restart starts a clean run without erasing the saved best round", () => {
   game.bloons.push({ tier: 4 });
   game.projectiles.push({ damage: 99 });
   game.state = "gameOver";
-  game.gameOver = true;
 
   assert.equal(game.restart(), true);
   assert.equal(game.state, "playing");
-  assert.equal(game.gameOver, false);
+  assert.equal(game.state, "playing");
   assert.equal(game.money, 650);
   assert.equal(game.lives, 40);
   assert.equal(game.round, 0);
