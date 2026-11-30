@@ -21,7 +21,6 @@ export class Game {
     this.bloons = [];
     this.towers = [];
     this.projectiles = [];
-    this.particles = [];
 
     this.active = false;
     this.queue = [];
@@ -31,17 +30,13 @@ export class Game {
     this.speed = 1;
 
     this.selected = null;
-    this.placing = "dart";
-    this.gameOver = false;
+    this.placing = null;
     this.state = "menu";
-    this.shake = 0;
-    this.floaters = [];
     this.message = "";
     this.pointer = null;
 
     this.trackGeometry = new Track();
     this.track = this.trackGeometry.points;
-    this.cumulative = this.trackGeometry.cumulative;
     this.trackLength = this.trackGeometry.length;
     this.pathTop = 105;
     this.pathBottom = 614;
@@ -57,16 +52,11 @@ export class Game {
     this.pathTop = this.trackGeometry.top;
     this.pathBottom = this.trackGeometry.bottom;
     this.track = this.trackGeometry.points;
-    this.cumulative = this.trackGeometry.cumulative;
     this.trackLength = this.trackGeometry.length;
   }
 
   positionAt(distance) {
     return this.trackGeometry.positionAt(distance);
-  }
-
-  distanceFromTrack(x, y) {
-    return this.trackGeometry.distanceFrom(x, y);
   }
 
   canPlace(x, y) {
@@ -80,13 +70,25 @@ export class Game {
     this.money -= definition.cost;
     this.towers.push(createTower(type, x, y));
     this.selected = this.towers.at(-1);
+    this.placing = null;
     this.onChange();
     return true;
   }
 
   selectAt(x, y) {
-    this.selected = findTowerAt(this.towers, x, y);
+    const tower = findTowerAt(this.towers, x, y);
+    this.selected = tower === this.selected ? null : tower;
+    this.placing = null;
     this.onChange();
+    return this.selected;
+  }
+
+  clearSelection() {
+    const changed = this.selected !== null || this.placing !== null;
+    this.selected = null;
+    this.placing = null;
+    if (changed) this.onChange();
+    return changed;
   }
 
   upgrade(tower = this.selected, path = 0) {
@@ -143,6 +145,8 @@ export class Game {
     if (this.state === "playing") this.state = "paused";
     else if (this.state === "paused") this.state = "playing";
     else return false;
+    this.selected = null;
+    this.placing = null;
     this.onChange();
     return true;
   }
@@ -156,7 +160,6 @@ export class Game {
     this.bloons = [];
     this.towers = [];
     this.projectiles = [];
-    this.particles = [];
     this.active = false;
     this.queue = [];
     this.spawnTimer = 0;
@@ -164,11 +167,8 @@ export class Game {
     this.nextRoundTimer = 0;
     this.speed = 1;
     this.selected = null;
-    this.placing = "dart";
-    this.gameOver = false;
+    this.placing = null;
     this.state = "playing";
-    this.shake = 0;
-    this.floaters = [];
     this.message = "";
     this.pointer = null;
     this.onChange();
@@ -182,10 +182,6 @@ export class Game {
     this.queue = plan.queue;
     this.spawnGap = plan.spawnGap;
     this.spawnTimer = 0;
-  }
-
-  pop(bloon, damage) {
-    return applyBloonDamage(this, bloon, damage);
   }
 
   finishRound() {
@@ -206,7 +202,6 @@ export class Game {
     this.lives -= getLeakDamage(bloon.tier);
     if (this.lives <= 0) {
       this.lives = 0;
-      this.gameOver = true;
       this.state = "gameOver";
     }
   }

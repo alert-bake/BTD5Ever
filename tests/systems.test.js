@@ -161,11 +161,10 @@ test("restart starts a clean run without erasing the saved best round", () => {
   game.bloons.push({ tier: 4 });
   game.projectiles.push({ damage: 99 });
   game.state = "gameOver";
-  game.gameOver = true;
 
   assert.equal(game.restart(), true);
   assert.equal(game.state, "playing");
-  assert.equal(game.gameOver, false);
+  assert.equal(game.state, "playing");
   assert.equal(game.money, 650);
   assert.equal(game.lives, 40);
   assert.equal(game.round, 0);
@@ -209,4 +208,47 @@ test("upgrade effects apply every declared supported stat", () => {
   assert.equal(tower.camoDetection, true);
   assert.equal(tower.leadDamage, true);
   assert.equal(tower.ability, "test-ability");
+});
+
+
+test("tower selection toggles off and placement mode never starts implicitly", () => {
+  const game = new Game();
+  assert.equal(game.placing, null);
+  const tower = { x: 100, y: 100, type: "dart" };
+  game.towers.push(tower);
+
+  assert.equal(game.selectAt(100, 100), tower);
+  assert.equal(game.selected, tower);
+  assert.equal(game.placing, null);
+
+  assert.equal(game.selectAt(100, 100), null);
+  assert.equal(game.selected, null);
+  assert.equal(game.placing, null);
+});
+
+test("pausing clears tower selection and placement mode", () => {
+  const game = new Game();
+  game.start();
+  game.selected = { type: "dart" };
+  game.placing = "dart";
+
+  assert.equal(game.togglePause(), true);
+  assert.equal(game.state, "paused");
+  assert.equal(game.selected, null);
+  assert.equal(game.placing, null);
+
+  assert.equal(game.togglePause(), true);
+  assert.equal(game.state, "playing");
+  assert.equal(game.selected, null);
+  assert.equal(game.placing, null);
+});
+
+
+test("game over is represented by the application state only", () => {
+  const game = new Game();
+  game.lives = 1;
+  game.leak(createBloon(0, [0, 0]));
+
+  assert.equal(game.state, "gameOver");
+  assert.equal("gameOver" in game, false);
 });
