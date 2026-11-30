@@ -1,1 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><radialGradient id="ice"><stop stop-color="#e1f5fe"/><stop offset="1" stop-color="#4fc3f7"/></radialGradient></defs><ellipse cx="32" cy="56" rx="22" ry="5" fill="#01579b" opacity=".18"/><path d="M12 49 18 34 46 34 52 49Z" fill="#4fc3f7" stroke="#0277bd" stroke-width="3"/><path d="M32 5 38 20 52 13 45 28 59 34 43 39 46 55 32 45 18 55 21 39 5 34 19 28 12 13 26 20Z" fill="url(#ice)" stroke="#0288d1" stroke-width="2"/><path d="M21 28 27 31M37 31 43 28" stroke="#01579b" stroke-width="2"/><circle cx="32" cy="37" r="3" fill="#0288d1"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="iceMonkeyFur" cx="70%" cy="80%" r="85%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".65" stop-color="#e1edf3"/>
+      <stop offset="1" stop-color="#a9c5d3"/>
+    </radialGradient>
+    <radialGradient id="iceMonkeyEar" cx="35%" cy="30%" r="80%">
+      <stop stop-color="#f3fbff"/>
+      <stop offset="1" stop-color="#91b6ca"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="128" cy="143" rx="85" ry="76" fill="#171717" opacity=".17"/>
+  <path d="M111 174 Q83 188 94 211 Q105 228 118 210 Q124 200 112 193" fill="none" stroke="#8caebe" stroke-width="9" stroke-linecap="round"/>
+  <ellipse cx="47" cy="111" rx="25" ry="31" transform="rotate(-24 47 111)" fill="url(#iceMonkeyEar)" stroke="#587b91" stroke-width="5"/>
+  <ellipse cx="209" cy="111" rx="25" ry="31" transform="rotate(24 209 111)" fill="url(#iceMonkeyEar)" stroke="#587b91" stroke-width="5"/>
+  <ellipse cx="128" cy="112" rx="76" ry="79" fill="url(#iceMonkeyFur)" stroke="#587b91" stroke-width="6"/>
+  <path d="M105 157 Q121 168 143 161 Q154 157 160 148" fill="none" stroke="#ffffff" stroke-width="7" opacity=".75" stroke-linecap="round"/>
+  <path d="M95 39 Q128 20 161 39 Q174 49 161 62 Q128 76 95 62 Q82 49 95 39Z" fill="#204d70" stroke="#15364f" stroke-width="3.5"/>
+  <ellipse cx="108" cy="91" rx="6" ry="8" fill="#263d4b"/>
+  <ellipse cx="148" cy="91" rx="6" ry="8" fill="#263d4b"/>
+  <g transform="translate(28 -105)">
+    <path d="M168 144 Q185 138 195 153 L186 172 Q169 172 160 157Z" fill="#e1edf3" stroke="#587b91" stroke-width="5"/>
+  </g>
+  <g transform="translate(228 -105) scale(-1 1)">
+    <path d="M168 144 Q185 138 195 153 L186 172 Q169 172 160 157Z" fill="#e1edf3" stroke="#587b91" stroke-width="5"/>
+  </g>
+</svg>
