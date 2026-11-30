@@ -35,7 +35,10 @@ export class UI {
       game.togglePause();
       this.refresh();
     });
-    document.querySelector("#restart-button").addEventListener("click", () => location.reload());
+    document.querySelector("#restart-button").addEventListener("click", () => {
+      game.restart();
+      this.refresh();
+    });
   }
 
   buildButtons() {
