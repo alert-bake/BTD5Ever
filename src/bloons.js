@@ -12,7 +12,7 @@ export const BLOON_DEFINITIONS = Object.fromEntries(BLOONS.flatMap((definition, 
 export function normalizeBloonLayer(layer) {
   if (Array.isArray(layer)) return layer.map(child => ({ type: child.type ?? child.bloon, count: Math.max(0, Math.floor(child.count ?? 1)) }));
   if (typeof layer !== "string") throw new TypeError("BloonLayer must be a type:count string or child array");
-  const match = layer.match(/^(.+?)(?::(\\d+))?$/);
+  const match = layer.match(/^(.+?)(?::(\d+))?$/);
   if (!match) throw new TypeError(`Invalid BloonLayer: ${layer}`);
   return [{ type: match[1], count: Math.max(0, Number(match[2] ?? 1)) }];
 }
