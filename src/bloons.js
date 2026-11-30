@@ -5,7 +5,10 @@ export const BLOONS = [
   { name: "Yellow", color: "#fdd835", speed: 105, hp: 1, childTier: 2, children: [{ type: "Green", count: 1 }] },
   { name: "Pink", color: "#ec407a", speed: 130, hp: 1, childTier: 3, children: [{ type: "Yellow", count: 1 }] }
 ];
-export const BLOON_DEFINITIONS = Object.fromEntries(BLOONS.map((definition, tier) => [definition.name, { ...definition, tier }]));
+export const BLOON_DEFINITIONS = Object.fromEntries(BLOONS.flatMap((definition, tier) => [
+  [definition.name, { ...definition, tier }],
+  [`${definition.name}-bloon`, { ...definition, tier }]
+]));
 export function normalizeBloonLayer(layer) {
   if (Array.isArray(layer)) return layer.map(child => ({ type: child.type ?? child.bloon, count: Math.max(0, Math.floor(child.count ?? 1)) }));
   if (typeof layer !== "string") throw new TypeError("BloonLayer must be a type:count string or child array");
