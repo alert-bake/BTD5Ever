@@ -24,7 +24,7 @@ export const TOWERS={
   ]},
  bomb:{name:"Bomb Tower",shortName:"Bomb",cost:400,color:"#455a64",asset:"bomb-tower",
   stats:{range:105,damage:1,pierce:1,attackSpeed:1/1.6,projectileSpeed:300,splashRadius:48,splashDamage:1,leadDamage:true}},
- ice:{name:"Ice Tower",shortName:"Frost",cost:300,color:"#4fc3f7",asset:"ice-tower",
+ ice:{name:"Ice Monkey",shortName:"Ice",cost:300,color:"#4fc3f7",asset:"ice-tower",
   stats:{range:75,damage:0,pierce:1,attackSpeed:1/1.7,slowAmount:.5,slowDuration:2,frozenDamage:true}}
 };
 export function createTower(type,x,y){
