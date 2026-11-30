@@ -173,7 +173,7 @@ The `refactor/core-foundation` branch begins an incremental refactor without cha
 - `src/game.js` coordinates these modules and gates simulation updates through the `menu`, `playing`, `paused`, and `gameOver` application states. Combat and projectile collision are delegated to `src/systems/combat.js`.
 - `tests/systems.test.js` uses Node's built-in test runner. Run it with `node --test tests/*.test.js`; it covers track, round, economy, Bloon layers, damage overflow, and projectile pierce.
 
-The branch has progressed beyond the foundation pass: child-layer Bloons, the main menu, pause/resume states, and per-tick swept projectile collision now have implementation and tests. Continuous physics collision and multi-child special Bloons remain unimplemented.
+The branch has progressed beyond the foundation pass: child-layer Bloons, the main menu, pause/resume states, per-tick swept projectile collision, and in-place run restart now have implementation and tests. Continuous physics collision and multi-child special Bloons remain unimplemented.
 
 
 ## 13. Bloon layers and combat extraction
@@ -185,6 +185,6 @@ The five basic Bloon tiers use one hit point per layer. Their child chain is Red
 
 ## 14. Application states, menu, and projectile sweeps
 
-The application has four explicit states: `menu`, `playing`, `paused`, and `gameOver`. The initial state is the main menu; Play starts the simulation, the pause control freezes simulation updates, Resume returns to play, and game over is a terminal overlay until the user restarts. The fixed-step scheduler may continue rendering while paused, but `Game.update()` does not advance gameplay.
+The application has four explicit states: `menu`, `playing`, `paused`, and `gameOver`. The initial state is the main menu; Play starts the simulation, the pause control freezes simulation updates, Resume returns to play, and game over is a terminal overlay. Play again resets the run in-place through `Game.restart()`, preserving the saved best round without reloading the page. A leak that reaches zero lives terminates gameplay immediately for the remainder of that simulation tick. The fixed-step scheduler may continue rendering while paused, but `Game.update()` does not advance gameplay.
 
 Projectile collision checks the segment traveled during the current simulation tick against living Bloons, preventing fast projectiles from skipping over targets between ticks. The first collision along the segment becomes the impact point; existing pierce and Bomb splash resolution then run from that point. This is a per-tick swept segment test, not continuous physics across curved Bloon movement.
