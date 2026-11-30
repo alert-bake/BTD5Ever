@@ -257,7 +257,7 @@ test("game over is represented by the application state only", () => {
 import { normalizeBloonLayer } from "../src/bloons.js";
 
 test("BloonLayer parses a named child and count", () => {
-  assert.deepEqual(normalizeBloonLayer("Green:3"), [{ type: "Green", count: 3 }]);
+  assert.deepEqual(normalizeBloonLayer("Green-bloon:3"), [{ type: "Green-bloon", count: 3 }]);
 });
 
 test("custom multi-child BloonLayer creates three child entities", () => {
